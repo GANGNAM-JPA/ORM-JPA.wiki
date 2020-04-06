@@ -1,7 +1,7 @@
 Welcome to the ORM-JPA wiki!
 
 ## 0주차 들어가기 
-* [스터디 진행 방식](https://github.com/JAVA-JIKIMI/orm-jpa/wiki/소개)
+* [스터디 진행 방식](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/소개)
 
 ## 1주차
 * [[chpater 1] JPA 소개 ](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-1) 
