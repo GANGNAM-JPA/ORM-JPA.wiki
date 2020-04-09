@@ -1,2 +1,2 @@
 
-* [[chpater 3] 영속성 관리 @andrew](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-3) 
+* [[chpater 4] 엔티티 매핑 @noName](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-4-noName) 
