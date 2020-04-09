@@ -6,5 +6,5 @@ Welcome to the ORM-JPA wiki!
 
 ## 1주차
 * [[chpater 1] JPA 소개 @incheol](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-1) 
-* [[chpater 3] 영속성 관리 @andrew](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-3) 
+* [[chpater 3] 영속성 관리 @hyungjoon](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-3) 
 * [[chpater 4] 엔티티 매핑 @andrew](https://github.com/GANGNAM-JAVA/orm-jpa/wiki/chap-4) 
