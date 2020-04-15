@@ -1,4 +1,4 @@
-#JPA Chap3 영속성 관리
+# JPA Chap3 영속성 관리
 
 JPA가 제공하는 기능은 크게 두가지로 나눌 수 있다.
  * 엔티티와 테이블을 매핑하는 설계부분
@@ -58,7 +58,7 @@ em.persist(member);
 엔티티의 생명주기 
 
 ---
-##엔티티의 비영속 -> 영속 -> 삭제 상태 변화
+## 엔티티의 비영속 -> 영속 -> 삭제 상태 변화
 
 <br>
 <br>
@@ -75,7 +75,7 @@ em.persist(member);
     * 변경 감지
     * 지연 로딩
     
-￿￿￿￿￿
+
 ````java
 Member member = new Member();
 member.setId("member1");
@@ -227,7 +227,7 @@ em.remover()에 삭제 대상 엔티티를 넘겨주면 엔티티를 삭제한�
 
 
 ---
-##엔티티의 영속 -> 준영속
+## 엔티티의 영속 -> 준영속
 
 
 <img src="https://k.kakaocdn.net/dn/DQAXr/btqDqiJXBY9/kPoSzhBhGnEFDknLb1toHk/img.png">
