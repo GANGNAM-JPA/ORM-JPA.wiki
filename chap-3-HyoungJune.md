@@ -112,6 +112,7 @@ public <T> T find(Class<T> entityClass, Object primaryKey)
 1차 캐시로 항상 저장함으로써 엔티티를 조회할 때 1차 캐시로 불러옴으로써 성능상 이점을 누릴 수 있다.
 
 Q. 1차 캐시를 장점으로 쓰려면 처음 조회할 때 해당 테이블의 데이터를 전부 불러와 캐시화 한다면 처음 사용할 때 느리겠지만 다음번 사용할 때는 성능이 올라가지 않을까요?
+https://devjms.tistory.com/137
 
 ```java
 Member a = em.find(Member.class, "member1");
