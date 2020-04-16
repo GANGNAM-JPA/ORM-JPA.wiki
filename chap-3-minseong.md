@@ -264,7 +264,7 @@ public class ExamMergeMain {
         return member;
     }
     
-    static Member createMember(String id, String username) {
+    static Member mergeMember(String id, String username) {
             // 영속성 컨텍스트2 시작
             
             EntityManager em = emf.createEntityManager();
