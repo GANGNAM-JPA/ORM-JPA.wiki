@@ -96,8 +96,6 @@
   + SQL 사용시 수정 쿼리를 직접 작성해야 한다. SQL 수정시 비즈니스 로직을 분석하기 위해 SQL을 계속 확인해야 하므로 비즈니스 로직이 SQL에 의존하게된다.
 
 + 변경 감지(dirty checking)
-<img width="400" src="https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fk.kakaocdn.net%2Fdn%2FJYKDL%2FbtqDsOnNTTw%2FxE6VwzDJnzlJBzILV4AEhK%2Fimg.png"> 
-<br>
   + JPA로 엔티티 수정시 엔티티를 조회하고 데이터만 변경하면 데이터베이스에 자동으로 반영이 된다.
   + 엔티티를 영속성 컨텍스트에 보관할 때 최초 상태를 복사한 스냅샷을 저장한다. 그 후 플러시 시점에 스냅샷과 엔티티를 비교해서 변경된 엔티티가 있는 경우 update 쿼리를 생성하여 쓰기 지연 SQL 저장소에 보낸다.
   + 변경 감지는 영속성 컨텍스트가 관리하는 영속 상태의 엔티티에만 적용된다.
@@ -106,6 +104,9 @@
     + 수정 쿼리가 항상 같으므로 애플리케이션 로딩 시점에 수정 쿼리를 미리 생성해두고 재사용할 수 있다.
     + 데이터베이스에 동일한 쿼리를 보내면 데이터베이스는 이전에 한 번 파싱된 쿼리를 재사용할 수 있다.
   + 필드가 많거나 저장되는 내용이 너무 크면 하이버네이트 확장기능(`@DynamicUpdate`)으로 가능
+
+<img width="400" src="https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fk.kakaocdn.net%2Fdn%2FJYKDL%2FbtqDsOnNTTw%2FxE6VwzDJnzlJBzILV4AEhK%2Fimg.png"> 
+<br>
 
 ### **3.4.4 엔티티 삭제**
 + 엔티티 삭제시 먼저 엔티티를 조회하고 remove()에 삭제 대상 엔티티를 넘겨주면 된다.
