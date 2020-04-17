@@ -124,15 +124,12 @@ public enum RoleType {
 사용 이유 - 클래스의 매핑 정보를 보면 어떤 테이블에 어떤 컬럼을 사용하는지 알 수 있다.
 
 persistence.xml 수정->애플리케이션 실행 시점에 DB 테이블 자동 생성을 위하여 아래추가
-```java
-<property name="hibernate.hbm2ddl.auto" value="create">
-```
 ```xml
 <property name="hibernate.hbm2ddl.auto" value="create">
 ```
 
 콘솔에서 실행된 SQL문을 보기위해 설정
-```java
+```xml
 <property name="hibernate.show_sql" value="tre">
 ```
 
@@ -159,7 +156,7 @@ hibernate.hbm2ddl.auto 속성
 String roleType 
 ```
 이것도 귀찮을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑
-```java
+```xml
 <property name="hibernate.ejb.naming_strategy" value="org.hibernate.cfg. ImprovedNamingStrategy** />
 ```
 
