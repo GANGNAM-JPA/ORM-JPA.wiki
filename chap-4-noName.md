@@ -27,9 +27,6 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 + 주의사항
   + 기본 생성자는 필수(파라미터가 없는 public 또는 protected 생성자).
 이유 : JPA가 엔티티 객체를 생성할 때 기본 생성자를 사용한다.
-// 내생각->Q. 그럼 생성자를 설정하지 않고 실행하면 JPA의 관리를 못받을까?
-// 아니다. 자바는 생성자가 하나도 없으면 자동으로 기본생성자를 생성해준다.
-// 그럼 안해줘도 상관 없는가? 아닐것 같음.. 
   + final 클래스，enum, interface, inner 클래스에는 사용할 수 없다.
   + 저장할 필드에 final을 사용하면 안 된다.
 
@@ -44,7 +41,43 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다.
 
 ## 4.3 다양한 매핑사용
+```java 
+package jpabook.start;
 
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Table(name="MEMBER")
+public class Member {
+
+	@Id
+	@Column(name = "ID")
+	private String id;
+
+	@Column(name = "NAME")
+	private String username;
+
+	private Integer age;
+	//== 추가 ==
+	@Enumerated(EnumType.STRING)
+	private RoleType roleType; •• O
+	@Temporal(TemporalType.TIMESTAMP》
+	private Date createdDate; O
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date lastModifiedDate; •• 0
+	@Lob
+	private String description; 0
+	//Getter, Setter
+}
+```
+```java 
+package jpabook.start;
+
+public enum RoleType {
+	ADMIN, USER
+}
+```
 
 
 ## 4.4 데이터베이스 스키마 자동생성
