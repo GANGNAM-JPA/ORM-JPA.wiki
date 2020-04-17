@@ -160,7 +160,18 @@ String roleType
 
 
 ## 4.5 DDL 생성기능
+```java
+<before>
+    @Column(name = "NAME")
+    private String username;
+
+<after>
+    @Column(name = "NAME", nullable = false, length = 10) //추가 
+    private String username;
+```
+
 ## 4.6 기본생성 기능
+
 ## 4.7 필드와 컬럼 
 ## 4.8 정리
 ## [실전 예제] 요구사항 분석과 기본 매핑
