@@ -133,7 +133,7 @@ persistence.xml 수정->애플리케이션 실행 시점에 DB 테이블 자동 
 ```
 
 Member객체
-<img 5>
+<img src="https://bit.ly/2KeFaud">
 
 // 이미지 설명
 기존 테이블 삭제하고 다시 생성
@@ -143,10 +143,10 @@ Member객체
 
 
 hibernate.hbm2ddl.auto 속성
-<img 6>
+<img src="https://bit.ly/2z9kAJB">
 
 주의사항
-<img 7>
+<img src="https://bit.ly/2KeeDxm">
 
 참고
 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
