@@ -160,7 +160,8 @@ String roleType
 
 
 ## 4.5 DDL 생성기능
-회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 걸어보자.
+
+회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건
 
 + before
 ```java
@@ -173,6 +174,19 @@ String roleType
     @Column(name = "NAME", nullable = false, length = 10) //추가 
     private String username;
 ```
+
+유니크 제약조건 만들기
+```java
+@Table(name="MEMBER", uniqueConstraints = {@UniqueConstraint( name = "NAME_AGE_UNIQUE", columnNames = {"NAME", "AGE"} )})
+public class Member {
+    // 생략
+}
+```
+자동으로 유니크 제약조건이 생성된 쿼리 확인
+<img src="8">
+
++ 사용이유
+애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
 
 ## 4.6 기본생성 기능
 
