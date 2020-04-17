@@ -192,7 +192,39 @@ public class Member {
 + 사용이유
 애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
 
-## 4.6 기본생성 기능
+## 4.6 기본 키 매핑
+
+```java
+@Entity
+public class Member {
+
+    @Id 
+    @Column(name = "ID")
+    private String id;
+    . . .
+}
+```
+
+지금까지 기본키를 @Id를 사용해서 애플리케이션에서 직접 할당했다. 기본 키를 애플리케이션에서 직접 할당하는 대신에 데이터베이스(MySQL - 오토 인크리멘트, Oracle - 시퀀스 오브젝트)가 생성해주는 값을 사용하려면 어떻게 매핑해야 할까?
+
++ 기본키 생성 전략
+  + 직접할당 - 기본키를 애플리케이션에서 직접 할당 
+  + 자동 생성
+    + IDENTITY - 기본 키 생성을 데이터베이스에 위임한다.
+    + SEQUENCE - 데이터베이스 시퀀스를 사용해서 기본 키를 할당한다
+    + TABLE  - 키 생성 테이블을 사용한다.
+
+
+```java
+@Entity
+public class Member {
+
+    @Id @GeneratedValue
+    @Column(name = "ID")
+    private String id;
+    . . .
+}
+```
 
 ## 4.7 필드와 컬럼 
 ## 4.8 정리
