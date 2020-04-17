@@ -49,10 +49,9 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 2. 회원 가입일과 수정일이 있어야 한다.
 3. 회원을 설명할 수 있는 필드가 있어야 한다. 이 필드는 길이 제한이 없다.
 
-<BEFORE>
++ BEFORE
+
 ```java 
-package jpabook.start;
-import javax.persistence.*;  
 
 @Entity
 @Table(name="MEMBER")
@@ -73,11 +72,10 @@ public class Member {
 
 ```
 
-<AFTER>
+<
++ AFTER
+
 ```java 
-package jpabook.start;
-import javax.persistence.*;
-import java.util.Date;
 
 @Entity
 @Table(name="MEMBER")
