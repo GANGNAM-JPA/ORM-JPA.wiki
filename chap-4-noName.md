@@ -35,6 +35,7 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 엔티티와 매핑할 **테이블을 지정**한다.
 
 + 속성
+  ![](https://bit.ly/2RHpxzx)
   + name 매핑할 테이블 이름
   + catalog catalog  기능이 있는 데이터베이스에서 catalog를 매핑
   + schema schema  기능이 있는 데이터베이스에서 schema를 매핑
