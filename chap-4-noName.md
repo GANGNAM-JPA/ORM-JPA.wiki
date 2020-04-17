@@ -160,12 +160,16 @@ String roleType
 
 
 ## 4.5 DDL 생성기능
+회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 걸어보자.
+
++ before
 ```java
-<before>
     @Column(name = "NAME")
     private String username;
+```
 
-<after>
++ after
+```java
     @Column(name = "NAME", nullable = false, length = 10) //추가 
     private String username;
 ```
