@@ -177,7 +177,11 @@ String roleType
 
 유니크 제약조건 만들기
 ```java
-@Table(name="MEMBER", uniqueConstraints = {@UniqueConstraint( name = "NAME_AGE_UNIQUE", columnNames = {"NAME", "AGE"} )})
+@Table(name="MEMBER", 
+    uniqueConstraints = {@UniqueConstraint( 
+        name = "NAME_AGE_UNIQUE", 
+        columnNames = {"NAME", "AGE"} 
+        )})
 public class Member {
     // 생략
 }
