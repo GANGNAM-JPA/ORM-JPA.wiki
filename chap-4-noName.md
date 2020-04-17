@@ -122,17 +122,19 @@ public enum RoleType {
 + 실행된 SQL 확인 
 <img src="https://bit.ly/2KeFaud">
 
+
 > 언제 스키마 자동 생성 사용? - 객체와 테이블을 매핑하는데 익숙하지 않을 때 사용
 
 
-hibernate.hbm2ddl.auto 속성
+
++ hibernate.hbm2ddl.auto 속성
 <img src="https://bit.ly/2z9kAJB">
 
-주의사항
++ 주의사항
 <img src="https://bit.ly/2KeeDxm">
 
-참고
-자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
++ 참고
+ 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
 ```java
 @Column (name="role_type") 
 String roleType 
@@ -145,7 +147,7 @@ String roleType
 
 ## 4.5 DDL 생성기능
 
-회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건
+### 회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 추가해보자.
 
 + before
 ```java
@@ -159,7 +161,7 @@ String roleType
     private String username;
 ```
 
-유니크 제약조건 만들기
+### 유니크 제약조건 만들기
 ```java
 @Table(name="MEMBER", 
     uniqueConstraints = {@UniqueConstraint( 
@@ -170,11 +172,10 @@ public class Member {
     // 생략
 }
 ```
-자동으로 유니크 제약조건이 생성된 쿼리 확인
++ 자동으로 유니크 제약조건이 생성된 쿼리 확인
 <img src="8">
 
-+ 사용이유
-애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
+> 사용 이유 - 애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
 
 ## 4.6 기본 키 매핑
 
