@@ -12,7 +12,6 @@ JPA를 사용하는데 가장 중요한 일은 **엔티티와 테이블을 정�
 
 XML로 설정을 하는 법도 있으나 **어노테이션을 사용**하는 쪽이 쉽고 **직관적**이라 책에서는 어노테이션 사용하였다.
 
-// 설명 - 앞으로 나올 어노테이션은 모두 JPA가 관리?
 ## 4.1 @Entity
 
 DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해주는 어노테이션
@@ -50,7 +49,7 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 2. 회원 가입일과 수정일이 있어야 한다.
 3. 회원을 설명할 수 있는 필드가 있어야 한다. 이 필드는 길이 제한이 없다.
 
-BEFORE
+<BEFORE>
 ```java 
 package jpabook.start;
 import javax.persistence.*;  
@@ -74,7 +73,7 @@ public class Member {
 
 ```
 
-AFTER 
+<AFTER>
 ```java 
 package jpabook.start;
 import javax.persistence.*;
