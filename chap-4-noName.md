@@ -180,8 +180,8 @@ String roleType
 @Table(name="MEMBER", 
     uniqueConstraints = {@UniqueConstraint( 
         name = "NAME_AGE_UNIQUE", 
-        columnNames = {"NAME", "AGE"} 
-        )})
+        columnNames = {"NAME", "AGE"})}
+       )
 public class Member {
     // 생략
 }
