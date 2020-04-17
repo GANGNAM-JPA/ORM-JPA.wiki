@@ -41,6 +41,7 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다.
 
 ## 4.3 다양한 매핑사용
+
 ```java 
 package jpabook.start;
 
@@ -61,14 +62,19 @@ public class Member {
 	private Integer age;
 	//== 추가 ==
 	@Enumerated(EnumType.STRING)
-	private RoleType roleType; •• O
-	@Temporal(TemporalType.TIMESTAMP》
-	private Date createdDate; O
+	private RoleType roleType;
+
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date lastModifiedDate; •• 0
+	private Date createdDate; 
+
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date lastModifiedDate; 
+
 	@Lob
 	private String description; 0
+
 	//Getter, Setter
+ 	. . .
 }
 ```
 ```java 
