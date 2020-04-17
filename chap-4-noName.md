@@ -42,9 +42,39 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 
 ## 4.3 다양한 매핑사용
 
+만들어보기
+시작하기 장에서 개발하던 회원관리 프로그램에 다음 요구사항이 추가될 때 어떻게 회원 엔티티에 기능을 추가할까?
+1. 회원은 일반 회원과 관리자로 구분해야 한다.
+2. 회원 가입일과 수정일이 있어야 한다.
+3. 회원을 설명할 수 있는 필드가 있어야 한다. 이 필드는 길이 제한이 없다.
+
+BEFORE
 ```java 
 package jpabook.start;
+import javax.persistence.*;  
 
+@Entity
+@Table(name="MEMBER")
+public class Member {
+
+    @Id
+    @Column(name = "ID")
+    private String id;
+
+    @Column(name = "NAME")
+    private String username;
+
+    private Integer age;
+
+    //Getter, Setter
+    . . .
+}
+
+```
+
+AFTER 
+```java 
+package jpabook.start;
 import javax.persistence.*;
 import java.util.Date;
 
@@ -60,22 +90,21 @@ public class Member {
 	private String username;
 
 	private Integer age;
-	//== 추가 ==
+
 	@Enumerated(EnumType.STRING)
-	private RoleType roleType;
+	private RoleType roleType; //일반 회원과 관리자로 구분
 
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date createdDate; 
+	private Date createdDate;  // 회원 가입일
 
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date lastModifiedDate; 
+	private Date lastModifiedDate;  // 수정일
 
-	@Lob
+	@Lob // 길이 제한이 없다.
 	private String description; 0
 
 	//Getter, Setter
  	. . .
-}
 ```
 ```java 
 package jpabook.start;
@@ -86,11 +115,51 @@ public enum RoleType {
 ```
 
 
-1. ㄴㅇㄹ
-2. ㄴㅇㄹㄴㅇㄹ
-3. ㄴㅇㄹㅇㅇ
+
 
 ## 4.4 데이터베이스 스키마 자동생성
+지금까지는 테이블을 먼저 생성하고 엔티티를 만들었지만 **데이터베이스 스키마 자동생성** 사용해서 엔티티를 만들고 테이블은 자동생성 되도록 해보자.
+
+사용 이유 - 클래스의 매핑 정보를 보면 어떤 테이블에 어떤 컬럼을 사용하는지 알 수 있다.
+
+persistence.xml 수정->애플리케이션 실행 시점에 DB 테이블 자동 생성을 위하여 아래추가
+```java
+<property name="hibernate.hbm2ddl.auto" value="create">
+```
+
+콘솔에서 실행된 SQL문을 보기위해 설정
+```java
+<property name="hibernate.show_sql" value="tre">
+```
+
+Member객체
+<img 5>
+
+// 이미지 설명
+기존 테이블 삭제하고 다시 생성
+
+언제 스키마 자동 생성 사용?
+객체와 테이블을 매핑하는데 익숙하지 않을 때 사용
+
+
+hibernate.hbm2ddl.auto 속성
+<img 6>
+
+주의사항
+<img 7>
+
+참고
+자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
+```java
+@Column (name="role_type") 
+String roleType 
+```
+이것도 귀찮을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑
+```java
+<property name="hibernate.ejb.naming_strategy" value="org.hibernate.cfg. ImprovedNamingStrategy** />
+```
+
+
 ## 4.5 DDL 생성기능
 ## 4.6 기본생성 기능
 ## 4.7 필드와 컬럼 
