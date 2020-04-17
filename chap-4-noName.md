@@ -127,6 +127,9 @@ persistence.xml 수정->애플리케이션 실행 시점에 DB 테이블 자동 
 ```java
 <property name="hibernate.hbm2ddl.auto" value="create">
 ```
+```xml
+<property name="hibernate.hbm2ddl.auto" value="create">
+```
 
 콘솔에서 실행된 SQL문을 보기위해 설정
 ```java
