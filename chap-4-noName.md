@@ -347,7 +347,7 @@ public class Board {
 private static void logic(EntityManager em) {
    Board board = new Board();
    em.persist(board);
-   System.out.printin("board.id = ” + board.getId());
+   System.out.printin("board.id = " + board.getId());
 }
 //출력: board.id = 1
 ```
@@ -367,7 +367,7 @@ private static void logic(EntityManager em) {
 
 
 ### 4.6.5 AUTO 전략
-데이터베이스의 종류도 많고 기본 키를 만드는 방법도 다양하다. GenerationType.AUTO는 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE 전략 중 하나를 자동으로 선택한다. 예를 들어 오라클을 선택하면 SEQUENCE를，MySQL을 선택하면 IDENTITY를 사용한다. 
+데이터베이스의 종류도 많고 기본 키를 만드는 방법도 다양하다. GenerationType.AUTO는 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE 전략 중 하나를 자동으로 선택한다. 예를 들어, 오라클을 선택하면 SEQUENCE를, MySQL을 선택하면 IDENTITY를 사용한다. 
 
 ```java
 @Entity
@@ -377,15 +377,15 @@ public class Board {
    private Long id;
 }
 ```
-- @GeneratedValue.strategy의 기본값은 AUTO라 (strategy = GenerationType.AUTO) 생략 가능.
+- @GeneratedValue.strategy의 기본값은 AUTO라 (strategy = GenerationType.AUTO) 생략 가능하다.
 
-- AUTO 전략의 장점은 데이터베이스를 변경해도 코드를 수정할 필요가 없다는 것이다. 특히 키 생성 전략이 아직 확정되지 않은 개발 초기 단계나 프로토타입 개발 시 편리하게 사용할 수 있다. AUTO를 사용할 때 SEQUENCE나 TABLE 전략이 선택되면 시퀀스나 키 생성용 테이블을 미리 만들어 두어야 한다. 만약 스키마 자동 생성 기능을 사용한다면 하이버네이트가 기본값을 사용해서 적절한 시퀀스나 키 생성용 테이블을 만들어줄 것이다.
+- **AUTO 전략의 장점**은 데이터베이스를 변경해도 코드를 수정할 필요가 없다는 것이다. 특히 키 생성 전략이 아직 확정되지 않은 개발 초기 단계나 프로토타입 개발 시 편리하게 사용할 수 있다. AUTO를 사용할 때 SEQUENCE나 TABLE 전략이 선택되면 시퀀스나 키 생성용 테이블을 미리 만들어 두어야 한다. 만약 스키마 자동 생성 기능을 사용한다면 하이버네이트가 기본값을 사용해서 적절한 시퀀스나 키 생성용 테이블을 만들어줄 것이다.
 
 ### 4.6 정리
 - 직접 할당: em.persist () 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
-- SEQUENCE： 데이터베이스 시퀀스에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
-- TABLE： 데이터베이스 시퀀스 생성용 테이블에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
-- IDENTITY： 데이터베이스에 엔티티를 저장해서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다(IDENTITY 전략은 테이블에 데이터를 저장해야 식별자 값을 획득할 수 있다).
+- SEQUENCE: 데이터베이스 시퀀스에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
+- TABLE: 데이터베이스 시퀀스 생성용 테이블에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
+- IDENTITY: 데이터베이스에 엔티티를 저장해서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다(IDENTITY 전략은 테이블에 데이터를 저장해야 식별자 값을 획득할 수 있다).
 
 <br/>
 
@@ -395,10 +395,10 @@ public class Board {
 |분류|매핑 어노테이션|설명|
 |-|-|-|
 |필드와 컬럼 매핑 |@Column|컬럼을 매핑한다.|
-|^|@Enumerated|자바의 enum 타입을 매핑한다.|
-|^|@Temporal|날짜 타입을 매핑한다.|
-|^|@Lob|BLOB, CLOB 타입을 매핑한다.|
-|^|@Transient|특정 필드를 데이터베이스에 매핑하지 않는다.|
+| |@Enumerated|자바의 enum 타입을 매핑한다.|
+| |@Temporal|날짜 타입을 매핑한다.|
+| |@Lob|BLOB, CLOB 타입을 매핑한다.|
+| |@Transient|특정 필드를 데이터베이스에 매핑하지 않는다.|
 |기타|@Access|JPA가 엔티티에 접근하는 방식을 지정한다.|
 
 ### 4.7.1 @Column
@@ -422,11 +422,11 @@ public class Board {
 |value| • EnumType.ORDINAL：enum 순서를 데이터베이스에 저장 <br/> • EnumType.STRING：enum 이름을 데이터베이스에 저장| EnumType.ORDINAL |
 
 ### 4.7.3 @Temporal
-날짜 타입 (java.util .Date，java.util.Calendar)을 매핑할 때 사용한다.
+날짜 타입(java.util.Date, java.util.Calendar)을 매핑할 때 사용한다.
 
 |속성|기능|기본값|
 |-|-|-|
-|value|• TemporalType.DATE: 날짜, 데이터베이스 date 타입과 매핑（예: 2013-10-11）<br/> • TemporalType.TIME：시간, 데이터베이스 time 타입과 매핑（예: 11：11：11）<br/> • TemporalType.TIMESTAMP：날짜와 시간, 데이터베이스 timestamp 타입과 매핑（예: 2013-10-11 11:11:11）|TemporalType은 필수로 지정해야한다.|
+|value|• TemporalType.DATE: 날짜, 데이터베이스 date 타입과 매핑（예: 2013-10-11）<br/> • TemporalType.TIME：시간, 데이터베이스 time 타입과 매핑（예: 11:11:11）<br/> • TemporalType.TIMESTAMP：날짜와 시간, 데이터베이스 timestamp 타입과 매핑（예: 2013-10-11 11:11:11）|TemporalType은 필수로 지정해야 한다.|
 ```java
    @Temporal(TemporalType.DATE)
    private Date date; //날짜
@@ -443,8 +443,8 @@ public class Board {
    timestamp timestamp,
 ```
 방언 덕분에 생성되는 DDL은 다음과 같다.
-- datetime： MySQL
-- timestamp： H2, 오라클，PostgreSQL
+- datetime: MySQL
+- timestamp: H2, 오라클，PostgreSQL
 
 ### 4.7.4 @Lob
 데이터베이스 BLOB, CLOB 타입과 매핑한다. @Lob는 지정할 수 있는 속성이 없다. 대신에 매핑하는 **필드 타입이 문자면 CLOB으로 매핑**하고 **나머지는 BLOB으로 매핑**한다.
@@ -462,7 +462,7 @@ JPA가 엔티티 데이터에 접근하는 방식을 지정한다.
 - 필드 접근: AccessType.FIELD로 지정한다. 필드에 직접 접근한다. 필드 접근 권한이 private이어도 접근할 수 있다. 
 - 프로퍼티 접근: AccessType.PROPERTY로 지정한다. 접근자를 사용한다. 
 
-@Access를 설정하지 않으면 @Id의 위치를 기준으로 접근 방식이 설정된다. @Id가 필드에 있으므로 @Access (AccessType.FIELD) 로 설정한 것과 같다. 따라서 @Access는 생략해도 된다.
+@Access를 설정하지 않으면 @Id의 위치를 기준으로 접근 방식이 설정된다. @Id가 필드에 있으므로 @Access(AccessType.FIELD)로 설정한 것과 같다. 따라서 @Access는 생략해도 된다.
 
 - 프로퍼티 접근
 ```java
