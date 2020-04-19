@@ -272,21 +272,80 @@ public class Board {
    . . .
 }
 ```
-#### @SequenceGenerator
+#### @SequenceGenerator 속성 정리
 | 속성 | 기능 | 기본값 |
 | ----------- | ----------- | ----------- |
-| name |  식별자 생성기 이름  | 필수 |
-| sqeuenceName | 데이터베이스에 등록되어 있는 시퀀스 이름 | hibernate_sequence |
-| initialvalue | DDL 생성 시에만 사용됨, 시권스 DDL을 생성할 때 처음 시작하는 수를 지정한다.  | 1 |
-| allocationSize |  시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）  | 50 |
-| catalog, schema  | 데이터베이스 catalog, schema 이름 |  |
+| name  |  식별자 생성기 이름  | 필수 |
+| sqeuenceName  | 데이터베이스에 등록되어 있는 시퀀스 이름 | hibernate_sequence |
+| initialvalue   | DDL 생성 시에만 사용됨, 시권스 DDL을 생성할 때 처음 시작하는 수를 지정한다.  | 1 |
+| allocationSize  |  시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）  | 50 |
+| catalog, schema   | 데이터베이스 catalog, schema 이름 |  |
 
 
 ### 4.6.4 TABLE 전략
+TABLE 전략은 키 생성 전용 테이블을 하나 만들고 여기에 이름과 값으로 사용할 컬럼을 만들어 데이터베이스 시퀀스를 흉내내는 전략이다. 이 전략은 테이블을 사용하므로 모든 데이터베이스에 적용할 수 있다.
+
+TABLE 전략을 사용하려면 키 생성 용도로 사용할 테이블을 만들어야 한다.
+
+```sql
+create table MY_SEQUENCES (
+   sequence_name varchar(255) not null ,
+   next_val bigint,
+   primary key ( sequence_name )
+)
+```
+
+```java
+@Entity
+@TableGenerator(
+ name = "BOARD_SEQ_GENERATOR",
+ table = "MY_SEQUENCES",
+ pkColumnValue = ”BOARD_SEQ”, allocationsize = 1)
+public class Board {
+   @Id
+   QGeneratedValue(strategy = GenerationType.TABLE,
+   generator = '' BOARD_SEQ_GENERATOR'')
+   private Long id;
+   . . . 
+}
+```
+```java
+private static void logic(EntityManager em) {
+   Board board = new Board();
+   em.persist(board);
+   System.out.printin("board.id = ” + board.getId());
+}
+//출력: board.id = 1
+```
+#### @TableGenerator 속성 정리
+
+|속성|기능|기본값|
+|-|-|-|
+|name|식별자 생성기 이름||
+|table|키생성 테이블명|hibernate_sequence|
+|pkColumnName|시퀀스 컬럼명|sequence_name|
+|valueColumnName|시퀀스 값 컬럼명|next_val|
+|pkColumnValue|키로 사용할 값 이름|엔티티 이름|
+|initialvalue|초기 값, 마지막으로 생성된 값이 기준이다. |0|
+|allocationsize|시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）|50| 
+|catalog, schema|데이터베이스 catalog, schema 이름||
+|uniqueConstraints(DDL)|유니크 제약 조건을 지정할 수 있다.||
 
 
 ### 4.6.5 AUTO 전략
+데이터베이스의 종류도 많고 기본 키를 만드는 방법도 다양하다. GenerationType.AUTO는 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE 전략 중 하나를 자동으로 선택한다. 예를 들어 오라클을 선택하면 SEQUENCE를，MySQL을 선택하면 IDENTITY를 사용한다. 
 
+```java
+@Entity
+public class Board {
+   @Id
+   @GeneratedValue(strategy = GenerationType.AUTO)
+   private Long id;
+}
+```
+- @GeneratedValue.strategy의 기본값은 AUTO라 (strategy = GenerationType.AUTO) 생략 가능.
+
+- AUTO 전략의 장점은 데이터베이스를 변경해도 코드를 수정할 필요가 없다는 것이다. 특히 키 생성 전략이 아직 확정되지 않은 개발 초기 단계나 프로토타입 개발 시 편리하게 사용할 수 있다. AUTO를 사용할 때 SEQUENCE나 TABLE 전략이 선택되면 시퀀스나 키 생성용 테이블을 미리 만들어 두어야 한다. 만약 스키마 자동 생성 기능을 사용한다면 하이버네이트가 기본값을 사용해서 적절한 시퀀스나 키 생성용 테이블을 만들어줄 것이다.
 
 ### 4.6 정리
 - 직접 할당: em.persist () 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
@@ -297,18 +356,102 @@ public class Board {
 <br/>
 
 ## 4.7 필드와 컬럼 매핑 (145페이지)
+사용할 일이 있을 때 찾아서 자세히 읽어보는 것을 권장.
+
+|분류|매핑 어노테이션|설명|
+|-|-|-|
+|필드와 컬럼 매핑 |@Column|컬럼을 매핑한다.|
+|^|@Enumerated|자바의 enum 타입을 매핑한다.|
+|^|@Temporal|날짜 타입을 매핑한다.|
+|^|@Lob|BLOB, CLOB 타입을 매핑한다.|
+|^|@Transient|특정 필드를 데이터베이스에 매핑하지 않는다.|
+|기타|@Access|JPA가 엔티티에 접근하는 방식을 지정한다.|
 
 ### 4.7.1 @Column
+|속성|기능|기본값|
+|-|-|-|
+|name|필드와 매핑할 테이블의 컬럼 이름 |객체의 필드 이름|
+|insertable|엔티티 저장 시 이 필드도 같이 저장한다. false로 설정하면 이 필드는 데이터베이스에 저장하지 않는다. false 옵션은 읽기 전용일 때 사용한다.|true|
+|updatable|엔티티 수정 시 이 필드도 같이 수정한다. false로 설정하면 데이터베이스에 수정하지 않는다. false 옵션은 읽기 전용일 때 사용한다|true|
+|table|하나의 엔티티를 두 개 이상의 테이블에 매핑할 때 사용한다. 지정한 필드를 다른 테이블에 매핑할 수 있다. 자세한 사용법은 7.5절에서 다룬다.|현재 클래스가 매핑된 테이블|
+|nullable(DDL)|null 값의 허용 여부를 설정한다. false로 설정하면 DDL 생성 시에 not null 제약조건이 붙는다.|true|
+|unique(DDL)|@Table의 uniqueConstraints와 같지만 한 컬럼에 간단히 유니크 제약조건을 걸 때 사용한다. 만약 두컬럼 이상을 사용해서 유니크 제약조건을 사용하려면 클래스 레벨에서 @Table.uniqueConstraints를 사용해야 한다||
+|columnDefinition(DDL)|데이터베이스 컬럼 정보를 직접 줄 수 있다|필드의 자바타입과 방언정보를 사용해서 적절한 컬럼 타입을 생성한다.|
+|length(DDL)|문자 길이 제약조건, String 타입에만 사용한다|255|
+|precision, scale(DDL)|BigDecimal 타입에서 사용한다（Biginteger도 사용 할 수 있다\ precision은 소수점을 포함한 전체 자릿수를. scale은 소수의 자릿수다. 참고로 double, float 타입에는 적용되지 않는다. 아주 큰 숫자나 정밀한 소수를 다루어야 할 때만 사용한다.|precision = 19, scale=2|
 
 ### 4.7.2 @Enumerated
+자바의 enum 타입을 매핑할 때 사용한다.
+
+|속성|기능|기본값|
+|-|-|-|
+|value| • EnumType.ORDINAL： enum 순서를 데이터베이스에 저장 <br/> • EnumType.STRING： enum 이름을 데이터베이스에 저장| EnumType.ORDINAL |
 
 ### 4.7.3 @Temporal
+날짜 타입 (java.util .Date，java.util.Calendar)을 매핑할 때 사용한다.
+
+|속성|기능|기본값|
+|-|-|-|
+|value|• TemporalType.DATE: 날짜, 데이터베이스 date 타입과 매핑（예: 2013-10-11）<br/> • TemporalType.TIME：시간，데이터베이스 time 타입과 매핑（예: 11：11：11）<br/> • TemporalType.TIMESTAMP：날짜와 시간，데이터베이스 timestamp 타입과 매핑（예: 2013-10-11 11:11:11）|TemporalType은 필수로 지정해야한다.|
+```java
+   @Temporal(TemporalType.DATE)
+   private Date date; //날짜
+
+   @Temporal(TemporalType.TIME)
+   private Date time; //시간
+
+   @Temporal(TemporalType.TIMESTAMP)
+   private Date timestamp; //날짜와시간
+
+   //== 생성된 DDL==//
+   date date,
+   time time,
+   timestamp timestamp,
+```
+방언 덕분에 생성되는 DDL은 다음과 같다.
+- datetime： MySQL
+- timestamp： H2, 오라클，PostgreSQL
 
 ### 4.7.4 @Lob
+데이터베이스 BLOB, CLOB 타입과 매핑한다. @Lob는 지정할 수 있는 속성이 없다. 대신에 매핑하는 **필드 타입이 문자면 CLOB으로 매핑**하고 **나머지는 BLOB으로 매핑**한다.
+```java
+CLOB: String, char [], java, sql.CLOB
+BLOB: byte [], java.sql.BLOB
+```
 
 ### 4.7.5 @Transient
+이 필드는 매핑하지 않는다. 따라서 데이터베이스에 저장하지 않고 조회하지도 않는다. 객체에 임시로 어떤 값을 보관하고 싶을 때 사용한?
+>언제 사용하는 것인가? 아래참고
 
 ### 4.7.6 @Access 
+JPA가 엔티티 데이터에 접근하는 방식을 지정한다.
+- 필드 접근: AccessType.FIELD로 지정한다. 필드에 직접 접근한다. 필드 접근 권한이 private이어도 접근할 수 있다. 
+- 프로퍼티 접근: AccessType.PROPERTY로 지정한다. 접근자를 사용한다. 
+
+@Access를 설정하지 않으면 @Id의 위치를 기준으로 접근 방식이 설정된다. @Id가 필드에 있으므로 @Access (AccessType.FIELD) 로 설정한 것과 같다. 따라서 @Access는 생략해도 된다.
+
+- 프로퍼티 접근
+```java
+@Entity
+public class Member {
+   @Id
+   private String id;
+
+   @Transient
+   private String firstName;
+
+   @Transient
+   private String lastName;
+
+
+   @Access(AccessType.PROPERTY) //프로퍼티 접근 방식을 사용 
+   public String getFullName() {
+      return firstName + lastName; 
+      // 엔티티를 저장하면 회원 테이블의 FULLNAME 컬럼에 firstName + lastName의 결과가 저장
+   }
+   . . . 
+}
+```
 
 <br/>
 
