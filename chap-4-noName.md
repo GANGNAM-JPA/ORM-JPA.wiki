@@ -193,15 +193,18 @@ public class Member {
 }
 ```
 
-지금까지 기본키를 @Id를 사용해서 애플리케이션에서 직접 할당했다. 기본 키를 애플리케이션에서 직접 할당하는 대신에 데이터베이스(MySQL - 오토 인크리멘트, Oracle - 시퀀스 오브젝트)가 생성해주는 값을 사용하려면 어떻게 매핑해야 할까?
+지금까지 기본키를 @Id를 사용해서 애플리케이션에서 직접 할당했다. 기본 키를 애플리케이션에서 직접 할당하는 대신에 **데이터베이스(MySQL - 오토 인크리멘트, Oracle - 시퀀스 오브젝트)가 생성해주는 값을 사용하려면* 어떻게 매핑해야 할까?**
 
 ### 기본키 생성 전략
-+ 직접할당 - 기본키를 애플리케이션에서 직접 할당 
-+ 자동 생성
++ 직접할당 - 기본키를 애플리케이션에서 직접 할당한다.
++ 자동생성
   + IDENTITY - 기본 키 생성을 데이터베이스에 위임한다.
-  + SEQUENCE - 데이터베이스 시퀀스를 사용해서 기본 키를 할당한다
+  + SEQUENCE - 데이터베이스 시퀀스를 사용해서 기본 키를 할당한다.
   + TABLE  - 키 생성 테이블을 사용한다.
 
++ 생성전략이 이렇게 다양한 이유는 데이터베이스 벤더마다 지원하는 방식이 다르기 때문이다. 예를들어, 오라클데이터베이스는 시퀀스를 제공하지만 MySQL은 시퀀스를 제공하지 않는다.
+
++ 기본 키를 직접 할당하려면 @Id만 사용하면 되고，자동 생성 전략을 사용하려면 @Id에 @GeneratedValue를 추가하고 원하는 키 생성 전략을 선택하면 된다.
 
 ```java
 @Entity
@@ -215,20 +218,50 @@ public class Member {
 ```
 
 ### 4.6.1 기본키 직접할당 전략 
+기본 키 직접 할당 전략은 em.persist()로 엔티티를 저장하기 전에 애플리케이션에서 기본 키를 직접 할당하는 방법이다.
 
 ### 4.6.2 IDENTTITY 전략
+기본 키 생성을 데이터베이스에 위임하는 전략이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어 MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
+
+```java
+CREATE TABLE BOARD (
+   ID INT NOT NULL **AUTO_INCREMENT** PRIMARY KEY,
+   DATA VARCHAR(255)
+)
+```
+
+```java
+@Entity
+public class Board {
+   @Id
+   @GeneratedValue(strategy = GenerationType.IDENTITY)
+   private Long id;
+   . . .
+}
+```
+```java
+//IDENTITY 사용
+private static void logic(EntityManager em) {
+   Board board = new Board();
+   em.persist(board);
+   System.out.println("board.id = " + board.getld());
+}
+```
 
 ### 4.6.3 SEQUENCE 전략
 
+
 ### 4.6.4 TABLE 전략
+
 
 ### 4.6.5 AUTO 전략
 
+
 ### 4.6 정리
--직접 할당: em.persist () 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
--SEQUENCE： 데이터베이스 시퀀스에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
--TABLE： 데이터베이스 시퀀스 생성용 테이블에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
--IDENTITY： 데이터베이스에 엔티티를 저장해서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다(IDENTITY 전략은 테이블에 데이터를 저장해야 식별자 값을 획득할 수 있다).
+- 직접 할당: em.persist () 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
+- SEQUENCE： 데이터베이스 시퀀스에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
+- TABLE： 데이터베이스 시퀀스 생성용 테이블에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
+- IDENTITY： 데이터베이스에 엔티티를 저장해서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다(IDENTITY 전략은 테이블에 데이터를 저장해야 식별자 값을 획득할 수 있다).
 
 <br/>
 
