@@ -149,16 +149,21 @@ create table MEMBER (
 
 
 + hibernate.hbm2ddl.auto 속성
+
 |옵션|설명|
 |-|-|
-|||
-|||
-|||
-|||
-<img src="https://bit.ly/2z9kAJB">
+|create|기존 테이블을 삭제하고 새로 생성한다. DROP + CREATE|
+| create-drop |create 속성에 추가로 애플리케이션을 종료할 때 생성한 DDL을 제거한다. DROP + CREATE + DROP|
+|update|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 변경 사항만 수정한다|
+|validate|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 차이가 있으면 경고를 남기고 애플리케이션을 실행하지 않는다. 이 설정은 DDL을 수정하지 않는다.|
+|none|자동 생성 기능을 사용하지 않으려면 hibernate.hbm2ddl.auto 속성 자체를 삭제하거나 유효하지 않은 옵션 값을 주면 된다（참고로 none은 유효하지 않은 옵션 값이다.|
 
-+ 주의사항
-<img src="https://bit.ly/2KeeDxm">
++ HBM2DDL 주의사항
+운영 서버에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 절대 사용하면 안 된다. 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다. 개발 환경에 따른 추천 전략은 다음과 같다.
+• 개발 초기 단계는 create 또는 update
+• 초기화 상태로 자동화된 테스트를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop
+• 테스트 서버는 update 또는 validate
+• 스테이징과 운영 서버는 validate 또는 none
 
 + `참고`
  자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
