@@ -30,10 +30,10 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 
 |속성|기능|기본값|
 |-|-|-|
-|name|매핑할 테이블 이름|엔티티 이름을 사용한다.|
-|catalog|catalog 기능이 있는 데이터베이스에서 catalog를 매핑한다.||
-|schema|schema 기능이 있는 데이터베이스에서 schema를 매핑한다.||
-|uniqueConstraints(DDL)|DDL 생성 시에 유니크 제약조건을 만든다. 2개 이상의 복합 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다.||
+|name|매핑할 테이블 이름|    엔티티 이름을 사용한다.    |
+|catalog|catalog 기능이 있는 데이터베이스에서 catalog를 매핑한다.|  |
+|schema|schema 기능이 있는 데이터베이스에서 schema를 매핑한다.|  |
+|uniqueConstraints(DDL)|DDL 생성 시에 유니크 제약조건을 만든다. 2개 이상의 복합 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다.|  |
 
 <br/>
 
@@ -126,7 +126,22 @@ public enum RoleType {
 ```
 
 + 실행된 SQL 확인 
-<img src="https://bit.ly/2KeFaud">
+
+```sql
+Hibernate:
+   drop table MEMBER if exists
+Hibernate:
+create table MEMBER (
+   ID varchar(255) not null,
+   NAME varchar(255),
+   age integer,
+   roleType varchar(255),
+   createdDate timestamp,
+   lastModifiedDate time st amp,
+   description clob,
+   primary key (ID)
+)
+```
 
 
 > 언제 스키마 자동 생성 사용? - 객체와 테이블을 매핑하는데 익숙하지 않을 때 사용
@@ -134,6 +149,12 @@ public enum RoleType {
 
 
 + hibernate.hbm2ddl.auto 속성
+|옵션|설명|
+|-|-|
+|||
+|||
+|||
+|||
 <img src="https://bit.ly/2z9kAJB">
 
 + 주의사항
