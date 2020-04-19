@@ -18,10 +18,10 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 |-|-|-|
 |name|JPA에서 사용할 엔티티 이름을 지정한다. 보통 기본값인 클래스 이름을 사용한다. 만약 다른 패키지에 이름이 같은 엔티티 클래스가 있다면 이름을 지정해서 충돌하지 않도록 해야 한다.|설정하지 않으면 클래스 이름을 그대로 사용한다.(예, Member)|
 
-+ 주의사항
-  + 기본 생성자는 필수(파라미터가 없는 public 또는 protected 생성자). <br/> 이유 : JPA가 엔티티 객체를 생성할 때 기본 생성자를 사용한다.
-  + final 클래스，enum, interface, inner 클래스에는 사용할 수 없다.
-  + 저장할 필드에 final을 사용하면 안 된다.
+#### `주의사항`
+- 기본 생성자는 필수(파라미터가 없는 public 또는 protected 생성자). <br/> 이유 : JPA가 엔티티 객체를 생성할 때 기본 생성자를 사용한다.
+- final 클래스，enum, interface, inner 클래스에는 사용할 수 없다.
+- 저장할 필드에 final을 사용하면 안 된다.
 
 ## 4.2 @Table
 엔티티와 매핑할 **테이블을 지정**한다.
@@ -180,21 +180,21 @@ String roleType
 
 ## 4.5 DDL 생성기능 (129페이지)
 
-### 회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 추가해보자.
++ 회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 추가해보자.
 
-+ before
 ```java
+    before
     @Column(name = "NAME")
     private String username;
 ```
 
-+ after
 ```java
+    //변경후
     @Column(name = "NAME", nullable = false, length = 10) //추가 
     private String username;
 ```
 
-### 유니크 제약조건 만들기
++ 유니크 제약조건 만들기
 ```java
 @Table(name="MEMBER", 
     uniqueConstraints = {@UniqueConstraint( 
@@ -206,7 +206,9 @@ public class Member {
 }
 ```
 + 자동으로 유니크 제약조건이 생성된 쿼리 확인
-<img src="8">
+```sql
+ALTER TABLE MEMBER ADD CONSTRAINT NAME_AGE_UNIQUE UNIQUE (NAME, AGE)
+```
 
 > 사용 이유 - 애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
 
@@ -225,9 +227,9 @@ public class Member {
 }
 ```
 
-지금까지 기본키를 @Id를 사용해서 애플리케이션에서 직접 할당했다. 기본 키를 애플리케이션에서 직접 할당하는 대신에 **데이터베이스(MySQL - 오토 인크리멘트, Oracle - 시퀀스 오브젝트)가 생성해주는 값을 사용하려면* 어떻게 매핑해야 할까?**
+지금까지 기본키를 @Id를 사용해서 애플리케이션에서 직접 할당했다. 기본 키를 애플리케이션에서 직접 할당하는 대신에 **데이터베이스(MySQL - 오토 인크리멘트, Oracle - 시퀀스 오브젝트)가 생성해주는 값을 사용하려면 어떻게 매핑해야 할까?**
 
-### 기본키 생성 전략
+### 기본키 생성 전략 미리보기
 + 직접할당 - 기본키를 애플리케이션에서 직접 할당한다.
 + 자동생성
   + IDENTITY - 기본 키 생성을 데이터베이스에 위임한다.
@@ -253,7 +255,7 @@ public class Member {
 기본 키 직접 할당 전략은 em.persist()로 엔티티를 저장하기 전에 애플리케이션에서 기본 키를 직접 할당하는 방법이다.
 
 ### 4.6.2 IDENTTITY 전략
-기본 키 생성을 데이터베이스에 위임하는 전략이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어 MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
+기본 키 생성을 데이터베이스에 위임하는 전략이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어, MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
 
 ```sql
 CREATE TABLE BOARD (
