@@ -111,7 +111,7 @@ public enum RoleType {
 <br/>
 
 ## 4.4 데이터베이스 스키마 자동생성 (125페이지)
-지금까지는 테이블을 먼저 생성하고 엔티티를 만들었지만 데이터베이스 스키마 자동생성 사용해서 엔티티를 만들고 테이블은 자동생성 되도록 해보자.
+지금까지는 테이블을 먼저 생성하고 엔티티를 만들었지만 데이터베이스 스키마 자동생성 사용해서 엔티티를 만들고 **테이블은 자동생성 되도록 해보자.**
 
 > 사용 이유 - 클래스의 매핑 정보를 보면 어떤 테이블에 어떤 컬럼을 사용하는지 알 수 있다.
 
@@ -158,22 +158,22 @@ create table MEMBER (
 |validate|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 차이가 있으면 경고를 남기고 애플리케이션을 실행하지 않는다. 이 설정은 DDL을 수정하지 않는다.|
 |none|자동 생성 기능을 사용하지 않으려면 hibernate.hbm2ddl.auto 속성 자체를 삭제하거나 유효하지 않은 옵션 값을 주면 된다（참고로 none은 유효하지 않은 옵션 값이다.|
 
-+ HBM2DDL 주의사항
-운영 서버에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 절대 사용하면 안 된다. 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다. 개발 환경에 따른 추천 전략은 다음과 같다.
-• 개발 초기 단계는 create 또는 update
-• 초기화 상태로 자동화된 테스트를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop
-• 테스트 서버는 update 또는 validate
+#### `HBM2DDL 주의사항`
+운영 서버에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 절대 사용하면 안 된다. 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다. 개발 환경에 따른 추천 전략은 다음과 같다. <br/> 
+• 개발 초기 단계는 create 또는 update <br/> 
+• 초기화 상태로 자동화된 테스트를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop <br/> 
+• 테스트 서버는 update 또는 validate <br/> 
 • 스테이징과 운영 서버는 validate 또는 none
 
-+ `참고`
- 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑.
+####  `참고`
+ 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
 ```java
 @Column (name="role_type") 
 String roleType 
 ```
-이것도 귀찮을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑
+이것이 귀찮을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑한다.
 ```xml
-<property name="hibernate.ejb.naming_strategy" value="org.hibernate.cfg. ImprovedNamingStrategy** />
+<property name="hibernate.ejb.naming_strategy" value="org.hibernate.cfg.ImprovedNamingStrategy" />
 ```
 
 <br/>
