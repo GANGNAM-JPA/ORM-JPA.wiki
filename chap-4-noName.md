@@ -223,9 +223,9 @@ public class Member {
 ### 4.6.2 IDENTTITY 전략
 기본 키 생성을 데이터베이스에 위임하는 전략이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어 MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
 
-```java
+```sql
 CREATE TABLE BOARD (
-   ID INT NOT NULL **AUTO_INCREMENT** PRIMARY KEY,
+   ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
    DATA VARCHAR(255)
 )
 ```
@@ -249,6 +249,37 @@ private static void logic(EntityManager em) {
 ```
 
 ### 4.6.3 SEQUENCE 전략
+데이터베이스 시퀀스는 유일한 값을 순서대로 생성하는 특별한 데이터베이스 오브젝트다. SEQUENCE 전략은 이 시퀀스를 사용해서 기본 키를 생성한다. 이 전략은 시퀀스를 지원하는 오라클，PostgreSQL, DB2, H2 데이터베이스에서 사용할 수 있다.
+
+```sql
+CREATE TABLE BOARD (
+   ID BIGINT NOT NULL PRIMARY KEY,
+   DATA VARCHAR(255)
+)
+
+//시퀀스 생성
+CREATE SEQUENCE BOARD_SEQ START WITH 1 INCREMENT BY 1;
+```
+```java
+@Entity
+@SequenceGenerator(
+  name = "BOARD_SEQ_GENERATOR"
+  sequenceName = "BOARD_SEQ", //매핑할 데이터베이스 시퀀스 이름
+  initialvalue = 1, allocationsize = 1)
+public class Board {
+   @Id @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "BOARD_SEQ_GENERATOR")
+   private Long id;
+   . . .
+}
+```
+#### @SequenceGenerator
+| 속성 | 기능 | 기본값 |
+| ----------- | ----------- | ----------- |
+| name |  식별자 생성기 이름  | 필수 |
+| sqeuenceName | 데이터베이스에 등록되어 있는 시퀀스 이름 | hibernate_sequence |
+| initialvalue | DDL 생성 시에만 사용됨, 시권스 DDL을 생성할 때 처음 시작하는 수를 지정한다.  | 1 |
+| allocationSize |  시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）  | 50 |
+| catalog, schema  | 데이터베이스 catalog, schema 이름 |  |
 
 
 ### 4.6.4 TABLE 전략
