@@ -427,7 +427,7 @@ private static void logic(EntityManager em) {
 
 |속성|기능|기본값|
 |-|-|-|
-|`name`|식별자 생성기 이름||
+|`name`|식별자 생성기 이름|필수|
 |`table`|키생성 테이블명|hibernate_sequence|
 |`pkColumnName`|시퀀스 컬럼명|sequence_name|
 |`valueColumnName`|시퀀스 값 컬럼명|next_val|
@@ -437,9 +437,10 @@ private static void logic(EntityManager em) {
 |`catalog, schema`|데이터베이스 catalog, schema 이름||
 |`uniqueConstraints(DDL)`|유니크 제약 조건을 지정할 수 있다.||
 
+#### `참고`
 
 ### 4.6.5 AUTO 전략
-데이터베이스의 종류도 많고 기본 키를 만드는 방법도 다양하다. GenerationType.AUTO는 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE 전략 중 하나를 자동으로 선택한다. 예를 들어, 오라클을 선택하면 SEQUENCE를, MySQL을 선택하면 IDENTITY를 사용한다. 
+데이터베이스의 종류도 많고 기본 키를 만드는 방법도 다양하다. GenerationType.AUTO는 선택한 데이터베이스 방언에 따라 **IDENTITY, SEQUENCE, TABLE 전략 중 하나를 자동으로 선택한다.** 예를 들어, **오라클을 선택하면 SEQUENCE를, MySQL을 선택하면 IDENTITY**를 사용한다. 
 
 ```java
 @Entity
@@ -449,12 +450,11 @@ public class Board {
    private Long id;
 }
 ```
-- @GeneratedValue.strategy의 기본값은 AUTO라 (strategy = GenerationType.AUTO) 생략 가능하다.
-
+- 기본값이 AUTO라 생략가능하다.
 - **AUTO 전략의 장점**은 데이터베이스를 변경해도 코드를 수정할 필요가 없다는 것이다. 특히 키 생성 전략이 아직 확정되지 않은 개발 초기 단계나 프로토타입 개발 시 편리하게 사용할 수 있다. AUTO를 사용할 때 SEQUENCE나 TABLE 전략이 선택되면 시퀀스나 키 생성용 테이블을 미리 만들어 두어야 한다. 만약 스키마 자동 생성 기능을 사용한다면 하이버네이트가 기본값을 사용해서 적절한 시퀀스나 키 생성용 테이블을 만들어줄 것이다.
 
 ### 4.6 정리
-- 직접 할당: em.persist () 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
+- 직접 할당: em.persist() 를 호출하기 전에 애플리케이션에서 직접 식별자 값을 할당해야 한다. 만약 식별자 값이 없으면 예외가 발생한다
 - SEQUENCE: 데이터베이스 시퀀스에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
 - TABLE: 데이터베이스 시퀀스 생성용 테이블에서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다.
 - IDENTITY: 데이터베이스에 엔티티를 저장해서 식별자 값을 획득한 후 영속성 컨텍스트에 저장한다(IDENTITY 전략은 테이블에 데이터를 저장해야 식별자 값을 획득할 수 있다).
@@ -462,7 +462,8 @@ public class Board {
 <br/>
 
 ## 4.7 필드와 컬럼 매핑 (145페이지)
-사용할 일이 있을 때 찾아서 자세히 읽어보는 것을 권장.
+사용할 일이 있을 때 찾아서 자세히 읽어보는 것을 권장. 
+> @Transient와 @Access만 집고 넘어가기.
 
 |분류|매핑 어노테이션|설명|
 |-|-|-|
@@ -514,14 +515,14 @@ public class Board {
    time time,
    timestamp timestamp,
 ```
-방언 덕분에 생성되는 DDL은 다음과 같다.
+방언 덕분에 자바 변수 타입에 의해 생성되는 타입은 다음과 같다.
 - datetime: MySQL
 - timestamp: H2, 오라클，PostgreSQL
 
 ### 4.7.4 @Lob
 데이터베이스 BLOB, CLOB 타입과 매핑한다. @Lob는 지정할 수 있는 속성이 없다. 대신에 매핑하는 **필드 타입이 문자면 CLOB으로 매핑**하고 **나머지는 BLOB으로 매핑**한다.
 ```java
-CLOB: String, char [], java, sql.CLOB
+CLOB: String, char [], java.sql.CLOB
 BLOB: byte [], java.sql.BLOB
 ```
 
