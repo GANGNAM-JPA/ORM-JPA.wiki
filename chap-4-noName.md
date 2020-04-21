@@ -204,14 +204,14 @@ create table MEMBER (
 |`none`| 자동 생성 기능을 사용하지 않는다. |
 
 #### `HBM2DDL 주의사항`
-**운영 서버**에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 **절대 사용하면 안 된다.** 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 **운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다.** 개발 환경에 따른 **추천 전략**은 다음과 같다. <br/> 
-• **개발 초기 단계**는 create 또는 update <br/> 
-• **초기화 상태로 자동화된 테스트**를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop <br/> 
-• **테스트 서버**는 update 또는 validate <br/> 
-• **스테이징과 운영 서버**는 validate 또는 none
+**운영 서버**에서 `create, create-drop, update`처럼 DLL을 수정하는 옵션은 **절대 사용하면 안 된다.** 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 **운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다.** 개발 환경에 따른 **추천 전략**은 다음과 같다. <br/> 
+• **개발 초기 단계**는 `create` 또는 `update` <br/> 
+• **초기화 상태로 자동화된 테스트**를 진행하는 개발자 환경과 CI 서버는 `create` 또는 `create-drop` <br/> 
+• **테스트 서버**는 `update` 또는 `validate` <br/> 
+• **스테이징과 운영 서버**는 `validate` 또는 `none`
 
 ####  `참고`
- 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
+ 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 roleType과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column의 name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
 ```java
 @Column (name="role_type") 
 String roleType 
@@ -225,16 +225,15 @@ String roleType
 
 ## 4.5 DDL 생성기능 (129페이지)
 
-+ 회원이름이 필수 입력되야 하고, 10자를 초과불과 제약조건을 추가해보자.
-
++ 회원이름이 필수 입력**되야 하고, 10자를 초과할 수 없다는 제약조건을 추가해보자.
+- 변경전
 ```java
-    before
     @Column(name = "NAME")
     private String username;
 ```
 
+- 변경후
 ```java
-    //변경후
     @Column(name = "NAME", nullable = false, length = 10) //추가 
     private String username;
 ```
@@ -243,8 +242,8 @@ String roleType
 ```java
 @Table(name="MEMBER", 
     uniqueConstraints = {@UniqueConstraint( 
-        name = "NAME_AGE_UNIQUE", 
-        columnNames = {"NAME", "AGE"})}
+        name = "NAME_AGE_UNIQUE", // 제약조건명
+        columnNames = {"NAME", "AGE"})} // 제약조건 걸 컬럼명들(유일한 값)
        )
 public class Member {
     // 생략
@@ -255,7 +254,7 @@ public class Member {
 ALTER TABLE MEMBER ADD CONSTRAINT NAME_AGE_UNIQUE UNIQUE (NAME, AGE)
 ```
 
-> 사용 이유 - 애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능
+> `uniqueConstraints` 사용 이유 - 애플리케이션 개발자가 엔티티만 보고도 손쉽게 다양한 제약 조건을 파악 가능하다.
 
 <br/>
 
@@ -283,7 +282,7 @@ public class Member {
 
 + 생성전략이 이렇게 다양한 이유는 데이터베이스 벤더마다 지원하는 방식이 다르기 때문이다. 예를들어, 오라클데이터베이스는 시퀀스를 제공하지만 MySQL은 시퀀스를 제공하지 않는다.
 
-+ 기본 키를 직접 할당하려면 @Id만 사용하면 되고，자동 생성 전략을 사용하려면 @Id에 @GeneratedValue를 추가하고 원하는 키 생성 전략을 선택하면 된다.
++ 기본 키를 직접 할당하려면 @Id만 사용하면 되고, 자동 생성 전략을 사용하려면 @Id에 @GeneratedValue를 추가하고 원하는 키 생성 전략을 선택하면 된다.
 
 ```java
 @Entity
@@ -297,10 +296,26 @@ public class Member {
 ```
 
 ### 4.6.1 기본키 직접할당 전략 
-기본 키 직접 할당 전략은 em.persist()로 엔티티를 저장하기 전에 애플리케이션에서 기본 키를 직접 할당하는 방법이다.
+기본 키를 직접 할당하려면 **@Id로 매핑**하면 된다. 기본 키 직접 할당 전략은 em.persist()로 엔티티를 DB에 저장하기 전에 애플리케이션에서 기본 키를 직접 할당하는 방법이다.
+
+```java
+   Board board = new Board();
+   board.setld("id1"); //기본 키 직접 할당
+   em.persist(board);
+```
+
+
++ @Id 적용 가능 자바 타입
+`자바 기본형`
+`자바 래퍼Wrapper형`
+`String`
+`java.util.Date`
+`java.sql.Date`
+`java.math.BigDecimal`
+`java.math.BigInteger`
 
 ### 4.6.2 IDENTTITY 전략
-기본 키 생성을 데이터베이스에 위임하는 전략이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어, MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
+기본 키 생성을 **데이터베이스에 위임하는 전략**이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어, MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
 
 ```sql
 CREATE TABLE BOARD (
@@ -313,7 +328,7 @@ CREATE TABLE BOARD (
 @Entity
 public class Board {
    @Id
-   @GeneratedValue(strategy = GenerationType.IDENTITY)
+   @GeneratedValue(strategy = GenerationType.IDENTITY) // DBMS에게 생성하도록 위임
    private Long id;
    . . .
 }
@@ -325,10 +340,13 @@ private static void logic(EntityManager em) {
    em.persist(board);
    System.out.println("board.id = " + board.getld());
 }
+//출력: board.id = 1
 ```
+#### `주의사항`
+- 엔티티가 영속 상태가 되려면 식별자가 반드시 필요하다. 그런데 IDENTITY 식별자 생성 전략은 엔티티를 데이터베이스에 저장해야 식별자를 구할 수 있으므로 em.persist()를 호출하는 즉시 INSERT SQL이 데이터베이스에 전달된다. 따라서 이 전략은 트랜잭션을 지원하는 쓰기 지연이 동작하지 않는다.
 
 ### 4.6.3 SEQUENCE 전략
-데이터베이스 시퀀스는 유일한 값을 순서대로 생성하는 특별한 데이터베이스 오브젝트다. SEQUENCE 전략은 이 시퀀스를 사용해서 기본 키를 생성한다. 이 전략은 시퀀스를 지원하는 오라클，PostgreSQL, DB2, H2 데이터베이스에서 사용할 수 있다.
+데이터베이스 시퀀스는 유일한 값을 순서대로 생성하는 특별한 데이터베이스 오브젝트다. SEQUENCE 전략은 이 **시퀀스를 사용해서 기본 키를 생성한다.** 이 전략은 시퀀스를 지원하는 **오라클, PostgreSQL, DB2, H2 데이터베이스에서 사용**할 수 있다.
 
 ```sql
 CREATE TABLE BOARD (
@@ -342,9 +360,9 @@ CREATE SEQUENCE BOARD_SEQ START WITH 1 INCREMENT BY 1;
 ```java
 @Entity
 @SequenceGenerator(
-  name = "BOARD_SEQ_GENERATOR"
+  name = "BOARD_SEQ_GENERATOR" // 필수
   sequenceName = "BOARD_SEQ", //매핑할 데이터베이스 시퀀스 이름
-  initialvalue = 1, allocationsize = 1)
+  initialvalue = 1, allocationsize = 1) //  allocationsize - 한 번 호출에 증가하는 수
 public class Board {
    @Id @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "BOARD_SEQ_GENERATOR")
    private Long id;
@@ -354,22 +372,31 @@ public class Board {
 #### @SequenceGenerator 속성 정리
 | 속성 | 기능 | 기본값 |
 | ----------- | ----------- | ----------- |
-| name  |  식별자 생성기 이름  | 필수 |
-| sqeuenceName  | 데이터베이스에 등록되어 있는 시퀀스 이름 | hibernate_sequence |
-| initialvalue   | DDL 생성 시에만 사용됨, 시권스 DDL을 생성할 때 처음 시작하는 수를 지정한다.  | 1 |
-| allocationSize  |  시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）  | 50 |
-| catalog, schema   | 데이터베이스 catalog, schema 이름 |  |
+| `name`  |  식별자 생성기 이름  | 필수 |
+| `sqeuenceName`  | 데이터베이스에 등록되어 있는 시퀀스 이름 | hibernate_sequence |
+| `initialvalue`  | DDL 생성 시에만 사용됨, 시권스 DDL을 생성할 때 처음 시작하는 수를 지정한다.  | 1 |
+| `allocationSize`  |  시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）  | 50 |
+| `catalog, schema`   | 데이터베이스 catalog, schema 이름 |  |
 
+> 왜 allocationSize 기본값을 50으로 해뒀지..?
+
+#### `주의사항`
+- SequenceGenerator.allocationSize의 기본값이 50(50씩 증가)인 것에 주의해야 한다. 기본값이 50인 이유는 최적화 때문이다.
+- SEQUENCE 전략은 데이터베이스 시퀀스를 통해 식별자를 조회하는 추가 작업이 필요하다.
+1. 식별자를 구하려고 데이터베이스 시퀀스를 조회한다.
+2. 조회한 시퀀스를 기본 키 값으로 사용해 데이터베이스에 저장한다.
+- 이 방법은 시퀀스 값을 선점하므로 여러 JVM이 동시에 동작해도 기본 키 값이 충돌하지 않는 장점이 있다. 반면에 데이터베이스에 직접 접근해서 데이터를 등록할 때 시퀀스 값이 한번에 많이 증가한다는 점을 염두해두어야 한다. 이런 상황이 부담스럽고 INSERT 성능이 중요하지 않으면 allocationSize의 값을 1로 설정하면 된다. **즉, 시퀀스에 접근하는 횟수를 줄이기 위해 50이 기본값인 것이다.**
 
 ### 4.6.4 TABLE 전략
-TABLE 전략은 키 생성 전용 테이블을 하나 만들고 여기에 이름과 값으로 사용할 컬럼을 만들어 데이터베이스 시퀀스를 흉내내는 전략이다. 이 전략은 테이블을 사용하므로 모든 데이터베이스에 적용할 수 있다.
+TABLE 전략은 **키 생성 전용 테이블**을 하나 만들고 여기에 **이름과 값으로 사용할 컬럼을 만들어 데이터베이스 시퀀스를 흉내내는 전략이다.** 이 전략은 테이블을 사용하므로 **모든 데이터베이스에 적용할 수 있다.**
 
 TABLE 전략을 사용하려면 키 생성 용도로 사용할 테이블을 만들어야 한다.
 
 ```sql
+//  키 생성 용도로 사용할 테이블
 create table MY_SEQUENCES (
-   sequence_name varchar(255) not null ,
-   next_val bigint,
+   sequence_name varchar(255) not null , // 시퀀스 명
+   next_val bigint, //
    primary key ( sequence_name )
 )
 ```
@@ -379,11 +406,11 @@ create table MY_SEQUENCES (
 @TableGenerator(
  name = "BOARD_SEQ_GENERATOR",
  table = "MY_SEQUENCES",
- pkColumnValue = ”BOARD_SEQ”, allocationsize = 1)
+ pkColumnValue = "BOARD_SEQ", allocationsize = 1)
 public class Board {
    @Id
-   QGeneratedValue(strategy = GenerationType.TABLE,
-   generator = '' BOARD_SEQ_GENERATOR'')
+   @GeneratedValue(strategy = GenerationType.TABLE,
+   generator = "BOARD_SEQ_GENERATOR")
    private Long id;
    . . . 
 }
@@ -400,15 +427,15 @@ private static void logic(EntityManager em) {
 
 |속성|기능|기본값|
 |-|-|-|
-|name|식별자 생성기 이름||
-|table|키생성 테이블명|hibernate_sequence|
-|pkColumnName|시퀀스 컬럼명|sequence_name|
-|valueColumnName|시퀀스 값 컬럼명|next_val|
-|pkColumnValue|키로 사용할 값 이름|엔티티 이름|
-|initialvalue|초기 값, 마지막으로 생성된 값이 기준이다. |0|
-|allocationsize|시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）|50| 
-|catalog, schema|데이터베이스 catalog, schema 이름||
-|uniqueConstraints(DDL)|유니크 제약 조건을 지정할 수 있다.||
+|`name`|식별자 생성기 이름||
+|`table`|키생성 테이블명|hibernate_sequence|
+|`pkColumnName`|시퀀스 컬럼명|sequence_name|
+|`valueColumnName`|시퀀스 값 컬럼명|next_val|
+|`pkColumnValue`|키로 사용할 값 이름|엔티티 이름|
+|`initialvalue`|초기 값, 마지막으로 생성된 값이 기준이다. |0|
+|`allocationsize`|시퀀스 한 번 호출에 증가하는 수（성능 최적화에 사용됨）|50| 
+|`catalog, schema`|데이터베이스 catalog, schema 이름||
+|`uniqueConstraints(DDL)`|유니크 제약 조건을 지정할 수 있다.||
 
 
 ### 4.6.5 AUTO 전략
