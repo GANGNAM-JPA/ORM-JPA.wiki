@@ -16,12 +16,27 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 
 |속성|기능|기본값|
 |-|-|-|
-|name|JPA에서 사용할 엔티티 이름을 지정한다. 보통 기본값인 클래스 이름을 사용한다. 만약 다른 패키지에 이름이 같은 엔티티 클래스가 있다면 이름을 지정해서 충돌하지 않도록 해야 한다.|설정하지 않으면 클래스 이름을 그대로 사용한다.(예, Member)|
+|`name`|JPA에서 사용할 **엔티티 이름을 지정한다.** 보통 기본값인 클래스 이름을 사용한다. 만약 다른 패키지에 이름이 같은 엔티티 클래스가 있다면 이름을 지정해서 충돌하지 않도록 해야 한다.|설정하지 않으면 클래스 이름을 그대로 사용한다.(예, Member)|
 
 #### `주의사항`
 - 기본 생성자는 필수(파라미터가 없는 public 또는 protected 생성자). <br/> 이유 : JPA가 엔티티 객체를 생성할 때 기본 생성자를 사용한다.
-- final 클래스，enum, interface, inner 클래스에는 사용할 수 없다.
+- final 클래스, enum, interface, inner 클래스에는 사용할 수 없다.
 - 저장할 필드에 final을 사용하면 안 된다.
+
+```java
+@Entity(name = "Book")
+public static class Book {
+
+    @Id
+    private Long id;
+
+    private String title;
+
+    private String author;
+
+    //Getters and setters are omitted for brevity
+}
+```
 
 ## 4.2 @Table
 엔티티와 매핑할 **테이블을 지정**한다.
@@ -30,19 +45,47 @@ DB의 테이블과 매핑할 클래스를 JPA가 관리할 수 있게 지정해�
 
 |속성|기능|기본값|
 |-|-|-|
-|name|매핑할 테이블 이름|    엔티티 이름을 사용한다.    |
-|catalog|catalog 기능이 있는 데이터베이스에서 catalog를 매핑한다.|  |
-|schema|schema 기능이 있는 데이터베이스에서 schema를 매핑한다.|  |
-|uniqueConstraints(DDL)|DDL 생성 시에 유니크 제약조건을 만든다. 2개 이상의 복합 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다.|  |
+|`name`|매핑할 테이블 이름|    엔티티 이름을 사용한다.    |
+|`catalog`|catalog 기능이 있는 데이터베이스에서 catalog를 매핑한다.|  |
+|`schema`|schema 기능이 있는 데이터베이스에서 schema를 매핑한다.|  |
+|`uniqueConstraints(DDL)`|DDL 생성 시에 유니크 제약조건을 만든다. 2개 이상의 복합 유니크 제약조건도 만들 수 있다. 참고로 이 기능은 스키마 자동 생성 기능을 사용해서 DDL을 만들 때만 사용된다. 뒷부분 4.5 참고.|  |
+
+> 언제 카탈로그와 스키마 속성 사용하는가? [설명](https://stackoverflow.com/questions/11184025/what-are-the-jpa-table-annotation-catalog-and-schema-variables-used-for)
+
+카탈로그와 스키마는 DB 서버사이드쪽에서 정의하는 네임스페이스이다. DBMS 벤더들에 따라 카탈로그와 스키마 둘다 제공 또는 한쪽만 제공하는 다름이 있다. 예를 들어, 유저가 로그인을 할 때, 유저의 네임스페이스를 따라 조절해, 테이블내에 보여줄 데이터와 숨길 데이터를 지정할 수 있다.
+
+- 스키마 - 형식적인 언어로 설명된 데이터베이스 구조이다.(외부, 개념, 내부)
+- 카탈로그(= meta-data) - 시스템 내의 모든 객체에 대한 정의나 명세이다. (기본 테이블, 뷰 테이블, 동의어(synonym)들, 인덱스들, 사용자들, 사용자 그룹 등등)
+
+
+```java
+@Entity(name = "Book")
+@Table(
+    catalog = "public",
+    schema = "store",
+    name = "book"
+)
+public static class Book {
+
+    @Id
+    private Long id;
+
+    private String title;
+
+    private String author;
+
+    //Getters and setters are omitted for brevity
+}
+```
 
 <br/>
 
 ## 4.3 다양한 매핑사용 (124페이지)
 
 JPA 시작하기 장에서 개발하던 회원관리 프로그램에 **다음 요구사항이 추가**될 때 어떻게 회원 엔티티에 기능을 추가할까?
-1. 회원은 일반 회원과 관리자로 구분해야 한다.
-2. 회원 가입일과 수정일이 있어야 한다.
-3. 회원을 설명할 수 있는 필드가 있어야 한다. 이 필드는 길이 제한이 없다.
+1. 회원은 일반 회원과 관리자로 구분해야 한다. 변수명 roleType 사용하기.
+2. 회원 가입일과 수정일이 있어야 한다. 변수명 createdDate, lastModifiedDate 사용하기.
+3. 회원을 설명할 수 있는 필드가 있어야 한다. 이 필드는 길이 제한이 없다. 변수명 description 사용하기.
 
 + BEFORE
 
@@ -84,10 +127,10 @@ public class Member {
 
 	private Integer age;
 
-	@Enumerated(EnumType.STRING)
+	@Enumerated(EnumType.STRING) // 2가지 속성 존재
 	private RoleType roleType; //일반 회원과 관리자로 구분
 
-	@Temporal(TemporalType.TIMESTAMP)
+	@Temporal(TemporalType.TIMESTAMP) // 3가지 속성 존재
 	private Date createdDate;  // 회원 가입일
 
 	@Temporal(TemporalType.TIMESTAMP)
@@ -109,6 +152,8 @@ public enum RoleType {
 ```
 
 <br/>
+
+> 자바와 DB의 변수 타입이 다를텐데 어떻게 매칭이 될까?
 
 ## 4.4 데이터베이스 스키마 자동생성 (125페이지)
 지금까지는 테이블을 먼저 생성하고 엔티티를 만들었지만 데이터베이스 스키마 자동생성 사용해서 엔티티를 만들고 **테이블은 자동생성 되도록 해보자.**
@@ -152,18 +197,18 @@ create table MEMBER (
 
 |옵션|설명|
 |-|-|
-|create|기존 테이블을 삭제하고 새로 생성한다. DROP + CREATE|
-| create-drop |create 속성에 추가로 애플리케이션을 종료할 때 생성한 DDL을 제거한다. DROP + CREATE + DROP|
-|update|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 변경 사항만 수정한다|
-|validate|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 차이가 있으면 경고를 남기고 애플리케이션을 실행하지 않는다. 이 설정은 DDL을 수정하지 않는다.|
-|none|자동 생성 기능을 사용하지 않으려면 hibernate.hbm2ddl.auto 속성 자체를 삭제하거나 유효하지 않은 옵션 값을 주면 된다（참고로 none은 유효하지 않은 옵션 값이다.|
+|`create`|기존 테이블을 **삭제하고 새로 생성한다.** DROP + CREATE|
+| `create-drop` |create 속성에 추가로 **애플리케이션을 종료할 때 생성한 DDL을 제거한다.** DROP + CREATE + DROP|
+|`update`|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 **변경 사항만 수정한다.**|
+|`validate`|데이터베이스 테이블과 엔티티 매핑정보를 비교해서 **차이가 있으면** 경고를 남기고 **애플리케이션을 실행하지 않는다.** 이 설정은 DDL을 수정하지 않는다.(update와 차이)|
+|`none`| 자동 생성 기능을 사용하지 않는다. |
 
 #### `HBM2DDL 주의사항`
-운영 서버에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 절대 사용하면 안 된다. 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다. 개발 환경에 따른 추천 전략은 다음과 같다. <br/> 
-• 개발 초기 단계는 create 또는 update <br/> 
-• 초기화 상태로 자동화된 테스트를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop <br/> 
-• 테스트 서버는 update 또는 validate <br/> 
-• 스테이징과 운영 서버는 validate 또는 none
+**운영 서버**에서 create, create-drop, update처럼 DLL을 수정하는 옵션은 **절대 사용하면 안 된다.** 오직 개발 서버나 개발 단계에서만 사용해야 한다. 이 옵션들은 **운영 중인 데이터베이스의 테이블이나 컬럼을 삭제할 수 있다.** 개발 환경에 따른 **추천 전략**은 다음과 같다. <br/> 
+• **개발 초기 단계**는 create 또는 update <br/> 
+• **초기화 상태로 자동화된 테스트**를 진행하는 개발자 환경과 CI 서버는 create 또는 createdrop <br/> 
+• **테스트 서버**는 update 또는 validate <br/> 
+• **스테이징과 운영 서버**는 validate 또는 none
 
 ####  `참고`
  자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 rolejype과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column.name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
