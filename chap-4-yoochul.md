@@ -300,7 +300,7 @@ public class Member {
 
 ```java
    Board board = new Board();
-   board.setld("id1"); //기본 키 직접 할당
+   board.setId("id1"); //기본 키 직접 할당
    em.persist(board);
 ```
 
@@ -337,7 +337,7 @@ CREATE TABLE BOARD (
 private static void logic(EntityManager em) {
    Board board = new Board();
    em.persist(board);
-   System.out.println("board.id = " + board.getld());
+   System.out.println("board.id = " + board.getId());
 }
 //출력: board.id = 1
 ```
@@ -649,7 +649,7 @@ public class Member {
 
 
 #### `회원 엔티티 설명`
-  회원은 이름(name)과 주소 정보를 가진다. 주소는 city, street, zipcode로 표현한다. 식별자는 @Id와 @GeneratedValue를 사용해서 데이터베이스에서 자동 생성되도록 했다. @GeneratedValue의 기본 생성 전략은 AUTO이므로 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE중 하나가 선택된다. 예제에서는 H2 데이터베이스를 사용하는데 이 데이터베이스는 SEQUENCE를 사용한다. 다른 엔티티들에 대해서도 같은 키 생성 전략을 사용하겠다.
+  회원은 이름(name)과 주소 정보를 가진다. 주소는 city, street, zipcode로 표현한다. 식별자는 @Id와 @GeneratedValue를 사용해서 데이터베이스에서 자동 생성되도록 했다. **@GeneratedValue의 기본 생성 전략은 AUTO이므로 선택한 데이터베이스 방언에 따라 IDENTITY, SEQUENCE, TABLE중 하나가 선택된다.** 예제에서는 H2 데이터베이스를 사용하는데 이 데이터베이스는 SEQUENCE를 사용한다. 다른 엔티티들에 대해서도 같은 키 생성 전략을 사용하겠다.
 
 
 #### 주문 엔티티 코드
@@ -659,10 +659,10 @@ public class Member {
 public class Order {
 
    @Id @GeneratedValue
-   @Column (name = 'ORDER_ID")
+   @Column (name = "ORDER_ID")
    private Long id;
 
-   @Column(name = "MEMBER_IDH)
+   @Column(name = "MEMBER_ID")
    private Long memberId;
 
    // 년월일 시분초 모두 사용하므로 TIMESTAMP 속성을 사용
@@ -676,13 +676,14 @@ public class Order {
    . . . 
 }
 ```
+
 ```java
 public enum OrderStatus {
  ORDER, CANCEL // 주문과 취소
 }
 ```
 #### `주문 엔티티 설명`
-주문은 상품을 주문한 회원(memberld)의 외래키 값과 주문 날짜(orderDate), 주문 상태(status)를 가진다. 
+주문은 상품을 주문한 회원(memberId)의 외래키 값과 주문 날짜(orderDate), 주문 상태(status)를 가진다. 
 
 
 #### 주문상품 엔티티 코드
@@ -696,10 +697,10 @@ public class OrderItem {
    private Long id;
 
    @Column (name = "ITEM_ID")
-   private Long itemld;
+   private Long itemId;
 
    @Column(name = "ORDER_ID")
-   private Long orderld;
+   private Long orderId;
 
    private int orderPrice; //주문가격
    private int count; //주문수량
@@ -709,15 +710,15 @@ public class OrderItem {
 }
 ```
 #### `주문상품 엔티티 설명`
-주문상품은 주문(orderld)의 외래 키 값과 주문한 상품(itemld)의 외래 키 값을 가진다. 그리고 주문 금액(orderPrice)과 주문수량(count) 정보를 가진다.
+주문상품은 주문(orderId)의 외래 키 값과 주문한 상품(itemId)의 외래 키 값을 가진다. 그리고 주문 금액(orderPrice)과 주문수량(count) 정보를 가진다.
 
 #### 상품 엔티티 코드
 ```java
-©Entity
+@Entity
 public class Item {
 
    @Id @GeneratedValue
-   @Column(name = "ITEM_IDH)
+   @Column(name = "ITEM_ID")
    private Long id;
 
    private String name; //이름
@@ -733,22 +734,21 @@ public class Item {
 <br/> 
 
 ### [실전 예제] 1.5 데이터 중심 설계의 문제점
-  이 예제의 엔티티 설계가 이상하다는 생각이 들었다면 객체지향 설계를 의식하는 개발자고，그렇지 않고 자연스러웠다면 데이터 중심의 개발자일 것이다. 객체지향설계는 각각의 객체가 맡은 역할과 책임이 있고 관련 있는 객체끼리 참조하도록 설계해야 한다. 이 예제의 엔티티 설계가 이상하다는 생각이 들었다면 객체지향 설계를 의식하는 개발자고，그렇지 않고 자연스러웠다면 데이터 중심의 개발자일 것이다. 객체지향설계는 각각의 객체가 맡은 역할과 책임이 있고 관련 있는 객체끼리 참조하도록 설계해야 한다. 지금 이 방식은 객체 설계를 테이블 설계에 맞춘 방법이다. 특히 테이블의 외래
-키를 객체에 그대로 가져온 부분이 문제다. 왜냐하면 관계형 데이터베이스는 연관된 객체를 찾을 때 외래 키를 사용해서 조인하면 되지만 객체에는 조인이라는 기능이 없다. 객체는 연관된 객체를 찾을 때 참조를 사용해야 한다. 설계한 엔티티로 데이터베이스 스키마 자동 생성하기를 실행해보면 ERD에 나온대로 테이블이 생성된다. 하지만 객체에서 참조 대신에 데이터베이스의 외래 키를 그대로 가지고 있으므로 order.getMember() 처럼 객체 그래프를 탐색할 수 없고 객체의 특성도 살릴 수 없다. 그리고 객체가 다른 객체를 참조하지도 않으므로 UML도 잘못되었다. 객체는 외래 키 대신에 참조를 사용해야 한다.
+  이 예제의 엔티티 **설계가 이상하다는 생각**이 들었다면 **객체지향 설계를 의식하는 개발자**고, 그렇지 않고 자연스러웠다면 데이터 중심의 개발자일 것이다. 객체지향설계는 각각의 객체가 맡은 역할과 책임이 있고 관련 있는 **객체끼리 참조하도록 설계**해야 한다. 지금 **이 방식은 객체 설계를 테이블 설계에 맞춘 방법**이다. 특히 테이블의 외래키를 객체에 그대로 가져온 부분이 문제다. 왜냐하면 관계형 데이터베이스는 연관된 객체를 찾을 때 외래 키를 사용해서 조인하면 되지만 **객체에는 조인이라는 기능이 없다.** 객체는 연관된 객체를 찾을 때 **참조를 사용해야 한다.** 설계한 엔티티로 데이터베이스 스키마 자동 생성하기를 실행해보면 ERD에 나온대로 테이블이 생성된다. 하지만 객체에서 참조 대신에 데이터베이스의 외래키를 그대로 가지고 있으므로 order.getMember() 처럼 **객체 그래프를 탐색할 수 없고** 객체의 특성도 살릴 수 없다. 그리고 객체가 다른 객체를 참조하지도 않으므로 UML도 잘못되었다. **결국, 객체는 외래키 대신에 참조를 사용해야 한다.**
 
 
-이렇게 외래 키만 가지고 있으면 연관된 엔티티를 찾을 때 외래 키로 데이터베이스를 다시 조회해야 한다. 예를 들어, 주문을 조회한 다음 주문과 연관된 회원을 조회하려면 다음처럼 외래 키를사용해서 다시 조회해야 한다.
+이렇게 **외래키만 가지고 있으면** 연관된 엔티티를 찾을 때 **외래키로 데이터베이스를 다시 조회해야 한다.** 예를 들어, 주문을 조회한 다음 주문과 연관된 회원을 조회하려면 다음처럼 외래키를 사용해서 다시 조회해야 한다.
 ```java
-Order order = em. find (Order. class, orderld);
+Order order = em.find(Order.class, orderId);
 ```
 ```java
-//외래 키로 다시 조회
-Member member = em.find(Member.class, order.getMemberld());
+//외래키로 다시 조회
+Member member = em.find(Member.class, order.getMemberId());
 ```
-객체는 참조를 사용해서 연관관계를 조회할 수 있다 . 따라서 다음처럼 참조를 사용하는 것이 객체지향적인 방법이다.
+객체는 참조를 사용해서 연관관계를 조회할 수 있다. 따라서 **다음처럼 참조를 사용하는 것이 객체지향적인 방법**이다.
 ```java
-Order order = em.find (Order. class, orderld);
-Member member = order. getMember (); //참조 시용
+Order order = em.find(Order.class, orderId); 
+Member member = order.getMember(); //참조 시용
 ```
 
-실전예제를 정리하자면, 객체는 참조를 사용해서 연관된 객체를 찾고 테이블은 외래 키를 사용해서 연관된 테이블을 찾으므로 둘 사이 에는 큰 차이가 있다. JPA는 객체의 참조와 테이블의 외래 키를 매핑해서 객체에서는 참조를 사용하고 테이블에서는 외래 키를 사용할 수 있도록 한다. 다음 장을 통해 참조와 외래 키를 어떻게 매핑하는지 알아보자.
+실전예제를 정리하자면, 객체는 참조를 사용해서 연관된 객체를 찾고 테이블은 외래 키를 사용해서 연관된 테이블을 찾으므로 둘 사이 에는 큰 차이가 있다. JPA는 객체의 참조와 테이블의 외래 키를 매핑해서 객체에서는 참조를 사용하고 테이블에서는 외래 키를 사용할 수 있도록 한다.** 다음 장을 통해 참조와 외래 키를 어떻게 매핑하는지 알아보자.**
