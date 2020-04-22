@@ -167,7 +167,7 @@ public enum RoleType {
 
 + 콘솔에서 실행된 SQL문을 보기위해 설정
 ```xml
-<property name="hibernate.show_sql" value="tre">
+<property name="hibernate.show_sql" value="true">
 ```
 
 + 실행된 SQL 확인 
@@ -180,10 +180,10 @@ create table MEMBER (
    ID varchar(255) not null,
    NAME varchar(255),
    age integer,
-   roleType varchar(255),
-   createdDate timestamp,
-   lastModifiedDate time st amp,
-   description clob,
+   roleType varchar(255), // 회원 구분
+   createdDate timestamp, // 가입일
+   lastModifiedDate timestamp, // 수정일
+   description clob, // 자기소개
    primary key (ID)
 )
 ```
@@ -211,12 +211,12 @@ create table MEMBER (
 • **스테이징과 운영 서버**는 `validate` 또는 `none`
 
 ####  `참고`
- 자바 언어는 관례상 roleType과 같이 카멜(Camel) 표기법을 주로 사용하고. 데이터베이스는 관례상 roleType과 같이 언더스코어(_)를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column의 name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
+ 자바 언어는 관례상 roleType과 같이 **카멜(Camel) 표기법**을 주로 사용하고. 데이터베이스는 관례상 roleType과 같이 **언더스코어(_)**를 주로 사용한다. 앞서 살펴본 Member 엔티티를 이렇게 매핑하려면 @Column의 name 속성을 명시적으로 사용해서 이름을 지어주어야 한다. 다음과 같이 매핑한다.
 ```java
 @Column (name="role_type") 
 String roleType 
 ```
-이것이 귀찮을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑한다.
+이것이 자동화로 만들고 싶을시 persistence.xml에 naming_strategy 추가하면 자동으로 엔티티명 보고 DB에 컬럼생성시 자동으로 언더스코어 표기법으로 매핑한다.
 ```xml
 <property name="hibernate.ejb.naming_strategy" value="org.hibernate.cfg.ImprovedNamingStrategy" />
 ```
@@ -315,14 +315,7 @@ public class Member {
 `java.math.BigInteger`
 
 ### 4.6.2 IDENTTITY 전략
-기본 키 생성을 **데이터베이스에 위임하는 전략**이다. 주로 MySQL, PostgreSQL, SQL Server, DB2에서 사용한다. 예를 들어, MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
-
-```sql
-CREATE TABLE BOARD (
-   ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-   DATA VARCHAR(255)
-)
-```
+기본 키 생성을 **데이터베이스에 위임하는 전략**이다. 주로 **MySQL, PostgreSQL, SQL Server, DB2에서 사용**한다. MySQL의 AUTO_INCREMENT 기능은 데이터베이스가 기본 키를 자동으로 생성해준다.
 
 ```java
 @Entity
@@ -332,6 +325,12 @@ public class Board {
    private Long id;
    . . .
 }
+```
+```sql
+CREATE TABLE BOARD (
+   ID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   DATA VARCHAR(255)
+)
 ```
 ```java
 //IDENTITY 사용
@@ -343,7 +342,7 @@ private static void logic(EntityManager em) {
 //출력: board.id = 1
 ```
 #### `주의사항`
-- 엔티티가 영속 상태가 되려면 식별자가 반드시 필요하다. 그런데 IDENTITY 식별자 생성 전략은 엔티티를 데이터베이스에 저장해야 식별자를 구할 수 있으므로 em.persist()를 호출하는 즉시 INSERT SQL이 데이터베이스에 전달된다. 따라서 이 전략은 트랜잭션을 지원하는 쓰기 지연이 동작하지 않는다.
+- 엔티티가 영속 상태가 되려면 **식별자가 반드시 필요**하다. 그런데 IDENTITY 식별자 생성 전략은 엔티티를 데이터베이스에 저장해야 식별자를 구할 수 있으므로 em.persist()를 호출하는 즉시 INSERT SQL이 데이터베이스에 전달된다. 따라서 이 전략은 트랜잭션을 지원하는 **쓰기 지연**이 동작하지 않는다.
 
 ### 4.6.3 SEQUENCE 전략
 데이터베이스 시퀀스는 유일한 값을 순서대로 생성하는 특별한 데이터베이스 오브젝트다. SEQUENCE 전략은 이 **시퀀스를 사용해서 기본 키를 생성한다.** 이 전략은 시퀀스를 지원하는 **오라클, PostgreSQL, DB2, H2 데이터베이스에서 사용**할 수 있다.
@@ -478,9 +477,9 @@ public class Board {
 |속성|기능|기본값|
 |-|-|-|
 |name|필드와 매핑할 테이블의 컬럼 이름 |객체의 필드 이름|
-|insertable|엔티티 저장 시 이 필드도 같이 저장한다. false로 설정하면 이 필드는 데이터베이스에 저장하지 않는다. false 옵션은 읽기 전용일 때 사용한다.|true|
-|updatable|엔티티 수정 시 이 필드도 같이 수정한다. false로 설정하면 데이터베이스에 수정하지 않는다. false 옵션은 읽기 전용일 때 사용한다|true|
-|table|하나의 엔티티를 두 개 이상의 테이블에 매핑할 때 사용한다. 지정한 필드를 다른 테이블에 매핑할 수 있다. 자세한 사용법은 7.5절에서 다룬다.|현재 클래스가 매핑된 테이블|
+|insertable|엔티티 저장 시 이 필드도 같이 저장한다. false로 설정하면 이 필드는 데이터베이스에 **저장**하지 않는다. false 옵션은 읽기 전용일 때 사용한다.|true|
+|updatable|엔티티 수정 시 이 필드도 같이 수정한다. false로 설정하면 데이터베이스에 **수정**하지 않는다. false 옵션은 읽기 전용일 때 사용한다|true|
+|[http://wonwoo.ml/index.php/post/834](table)|하나의 엔티티를 **두 개 이상의 테이블에 매핑할 때 사용**한다. 지정한 필드를 다른 테이블에 매핑할 수 있다. 자세한 사용법은 7.5절에서 다룬다.|현재 클래스가 매핑된 테이블|
 |nullable(DDL)|null 값의 허용 여부를 설정한다. false로 설정하면 DDL 생성 시에 not null 제약조건이 붙는다.|true|
 |unique(DDL)|@Table의 uniqueConstraints와 같지만 한 컬럼에 간단히 유니크 제약조건을 걸 때 사용한다. 만약 두컬럼 이상을 사용해서 유니크 제약조건을 사용하려면 클래스 레벨에서 @Table.uniqueConstraints를 사용해야 한다||
 |columnDefinition(DDL)|데이터베이스 컬럼 정보를 직접 줄 수 있다|필드의 자바타입과 방언정보를 사용해서 적절한 컬럼 타입을 생성한다.|
@@ -593,12 +592,12 @@ IDENTITY, TABLE 전략에 대해서도 알아보았다. **이 장에서 다룬 �
 <br/> 
 
 ### [실전 예제] 1.2 도메인 모델 분석
-요구사항을 분석하여 엔티티를 예측해보자.
+요구사항을 분석하여 **엔티티를 예측**해보자.
 
 ![](https://bit.ly/2xyrqIi)
 
 - **회원과 주문의 관계**: 회원은 여러 번 주문할 수 있으므로 회원과 주문은 일대다 관계다. 
-- **주문과 상품의 관계**: 주문할 때 여러 상품을 함께 선택할 수 있고, 같은 상품도 여러번 주문될 수 있으므로 둘은 다대다 관계다. 하지만 이런 다대다 관계는 관계형 데이터베이스는 물론이고 엔티티에서도 거의 사용하지 않는다. 따라서 주문상품이라는 연결 엔티티를 추가해서 다대다 관계를 일대다，다대일 관계로 플어냈다. 그리고 주문상품에는 해당 상품을 구매한 금액과 수량 정보가 포함되어 있다.
+- **주문과 상품의 관계**: 주문할 때 여러 상품을 함께 선택할 수 있고, 같은 상품도 여러번 주문될 수 있으므로 둘은 다대다 관계다. 하지만 이런 **다대다 관계**는 관계형 데이터베이스는 물론이고 엔티티에서도 **거의 사용하지 않는다.** 따라서 **주문상품이라는 연결 엔티티를 추가**해서 다대다 관계를 일대다, 다대일 관계로 풀어냈다. 그리고 주문상품에는 해당 상품을 구매한 금액과 수량 정보가 포함되어 있다.
 
 <br/> 
 
@@ -612,10 +611,19 @@ IDENTITY, TABLE 전략에 대해서도 알아보았다. **이 장에서 다룬 �
 - **상품(ITEM)**: 이름(NAME), 가격 (PRICE), 재고수량(STOCKQUANTITY)을 가진다. 상품을
 주문하면 재고수량이 줄어든다.
 
+
+|주문|주문상품|상품|
+|-|-|-|
+|주문01|2개|치킨|
+||3개|피자|
+||1개|파스타|
+|||
+|||
+
 <br/> 
 
 ### [실전 예제] 1.4 엔티티 설계와 매핑
-설계한 테이블을 기반으로 엔티티를 만들어보자.
+**설계한 테이블을 기반**으로 엔티티를 만들어보자.
 
 ![](https://bit.ly/3br6RME)
 
@@ -646,12 +654,12 @@ public class Member {
 
 #### 주문 엔티티 코드
 ```java
-©Entity
+@Entity
 @Table(name = "ORDERS")
 public class Order {
 
    @Id @GeneratedValue
-   @Column (name = *'ORDER_ID")
+   @Column (name = 'ORDER_ID")
    private Long id;
 
    @Column(name = "MEMBER_IDH)
@@ -689,6 +697,7 @@ public class OrderItem {
 
    @Column (name = "ITEM_ID")
    private Long itemld;
+
    @Column(name = "ORDER_ID")
    private Long orderld;
 
