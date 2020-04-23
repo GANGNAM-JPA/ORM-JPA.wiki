@@ -479,7 +479,7 @@ public class Board {
 |name|필드와 매핑할 테이블의 컬럼 이름 |객체의 필드 이름|
 |insertable|엔티티 저장 시 이 필드도 같이 저장한다. false로 설정하면 이 필드는 데이터베이스에 **저장**하지 않는다. false 옵션은 읽기 전용일 때 사용한다.|true|
 |updatable|엔티티 수정 시 이 필드도 같이 수정한다. false로 설정하면 데이터베이스에 **수정**하지 않는다. false 옵션은 읽기 전용일 때 사용한다|true|
-|[http://wonwoo.ml/index.php/post/834](table)|하나의 엔티티를 **두 개 이상의 테이블에 매핑할 때 사용**한다. 지정한 필드를 다른 테이블에 매핑할 수 있다. 자세한 사용법은 7.5절에서 다룬다.|현재 클래스가 매핑된 테이블|
+|[table](http://wonwoo.ml/index.php/post/834)|하나의 엔티티를 **두 개 이상의 테이블에 매핑할 때 사용**한다. 지정한 필드를 다른 테이블에 매핑할 수 있다. 자세한 사용법은 7.5절에서 다룬다.|현재 클래스가 매핑된 테이블|
 |nullable(DDL)|null 값의 허용 여부를 설정한다. false로 설정하면 DDL 생성 시에 not null 제약조건이 붙는다.|true|
 |unique(DDL)|@Table의 uniqueConstraints와 같지만 한 컬럼에 간단히 유니크 제약조건을 걸 때 사용한다. 만약 두컬럼 이상을 사용해서 유니크 제약조건을 사용하려면 클래스 레벨에서 @Table.uniqueConstraints를 사용해야 한다||
 |columnDefinition(DDL)|데이터베이스 컬럼 정보를 직접 줄 수 있다|필드의 자바타입과 방언정보를 사용해서 적절한 컬럼 타입을 생성한다.|
