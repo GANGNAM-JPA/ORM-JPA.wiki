@@ -186,10 +186,60 @@ jpa는 둘 이상의 컬럼으로 구성된 복합 기본키 매핑을 위해서
 ![image](https://user-images.githubusercontent.com/19490925/81800022-255b9200-954d-11ea-8c87-77daf04f1965.png)
 
 
+```
+@Entity
+@IdClass(ParentId.class)
+public class Parent{
+  @Id
+  private String id1;
+  @Id
+  private String id2;
+}
+
+public class ParentId implements Serializable {
+
+  private String id1;
+  private String id2;
+
+}
+```
+
+식별자 클래스는 다음 조건을 만족해야 한다
+
+* 식별자 클래스의 속성명과 엔티티에서 사용하는 속성명이 같아야 한다.
+* Serializable 인터페이스를 구현해야한다.
+* equals, hashcode를 구현해야한다
 
 
+```
+@Entity
+public class Child {
+ 
+  @ManyToOne
+  @JoinColumns({
+    @JoinColumn(name = "PARENT_ID1", referencedColumnName = "PARENT_ID1),
+    @JoinColumn(name = "PARENT_ID2", referencedColumnName = "PARENT_ID2)
+  })
+  private Parent parent;
+}
+```
+
+부모 테이블의 기본 키 컬럼이 복합 키이므로 자식 테이블 역시 복합 키로 매핑해 주어야 한다
 
 
+**`@EmbeddedId`**
+조금 더 객체지향적인 방법
+
+```
+@Entity 
+public cl
+
+@Embeddable
+public class ParentId implements Serializable {
+  private String id1;
+  private String id2;
+}
+```
 
 
 
