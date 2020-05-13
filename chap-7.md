@@ -101,6 +101,66 @@ NOT NULL 제약조건을 사용할 수 있다
 
 자식 테이블을 통합해서 쿼리하기 어렵다
 
+## 7.2 `@MappedSuperclass`
+
+
+부모 클래스는 테이블과 매핑하지 않고 부모 클래스를 상속받는 자식 클래스에게 매핑 정보만 제공하고 싶을때 사용한다
+
+추상클래스와 비슷하다.(엔티티는 실제 테이블과 매핑된다)
+
+![image](https://user-images.githubusercontent.com/19490925/81798376-f04e4000-954a-11ea-9852-b70f5e13ce9e.png)
+
+
+
+![image](https://user-images.githubusercontent.com/19490925/81798417-fb08d500-954a-11ea-9407-f882e36e2e51.png)
+
+
+```
+@MappedSuperclass
+public abstract class BaseEntity{
+  @Id 
+  private Long id;
+  private String name;
+}
+
+@Entity
+public class Member extends BaseEntity {
+// id, name 상속
+}
+
+@Entity
+public class Seller extends BaseEntity{
+// id, name 상속
+}
+```
+
+부모로 부터 물려 받은 매핑정보를 재정의 하려면 `@AttributeOverride`를 사용한다.
+
+### 특징
+
+* 테이블과 매핑되지 않고 자식 클래스에 엔티티의 매핑 정보를 상속하기 위해 사용한다.
+* `@MappedSuperclass`로 지정한 클래스는 엔티티가 아니므로 em.find()나 Jpql에서 사용할 수 없다
+* 직접적으로 생성할일이 적기 때문에 추상클래스로 만드는것이 적합하다
+
+
+:star: 등록일자, 수정일자, 등록자, 수정자와 같은 여러 엔티티를 효율적으로 관리할 수 있다?
+
+다음과 같은 상황에는 어떨까?
+* 등록일시가 필요한 상황
+* 등록일시, 수정일시가 필요한 상황
+* 등록일시, 등록자가 필요한 상황
+* 등록일시, 등록자, 수정일시가 필요한 상황
+* 등록일시, 등록자, 수정일시, 수정자가 필요한 상황
+
+이렇게 요구사항이 다양할 경우 상속 보다는 합성(composition)을 통한 구현이 더 좋지 않을까?
+
+jpa에서 합성은 Embedded objects로 구현되어 있다.
+
+
+
+
+
+
 
 
 
