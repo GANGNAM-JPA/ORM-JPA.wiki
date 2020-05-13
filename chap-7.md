@@ -339,8 +339,18 @@ public class ChildId implements Serializable {
 
 @Entity
 public class GrandChild {
-
+  @EmbeddedId
+  private GrandChildId id;
+  @MapsId("childId") // GrandChildId.childId
+  @JoinColumns({
+    @JoinColumn(name = "PARENT_ID")
+    @JoinColumn(name = "CHILD_ID")
+  })
+  private Child child;
 }
+
+@Embeddable
+public class 
 ```
 
 
