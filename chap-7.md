@@ -20,7 +20,7 @@
 * 하나의 테이블로 변환
 * 서브타입 테이블로 변환
 
-## 7.1.1 조인 전략
+### 7.1.1 조인 전략
 조인 전략은 아래 그림과 같이 엔티티 각각을 모두 테이블로 만들고 자식 테이블이 부모 테이블의 기본 키를 받아서 기본 키 + 외래 키로 사용하는 전략이다. 타입을 구분하기 위한 컬럼이 필요하다.
 
 ![image](https://user-images.githubusercontent.com/19490925/81796722-cbf16400-9548-11ea-9f19-c78163f511b2.png)
@@ -60,7 +60,7 @@ public class Album extends Item {
 데이터를 등록할때 insert sql이 두 번 실행된다
 
 
-## 7.1.2 단일 테이블 전략
+### 7.1.2 단일 테이블 전략
 아래 그림과 같이 테이블 하나를 사용하는 전략
 
 ![image](https://user-images.githubusercontent.com/19490925/81797478-cea08900-9549-11ea-969d-3add24db0464.png)
@@ -80,7 +80,7 @@ public class Album extends Item {
 단일 테이블에 모든 것을 저장하므로 테이블이 커질 수 있다
 
 
-## 7.1.3 구현 클래스마다 테이블 전략
+### 7.1.3 구현 클래스마다 테이블 전략
 각각의 엔티티마다 테이블을 만든다
 
 ![image](https://user-images.githubusercontent.com/19490925/81797777-2f2fc600-954a-11ea-8623-dac99ba0eceb.png)
@@ -155,6 +155,39 @@ public class Seller extends BaseEntity{
 이렇게 요구사항이 다양할 경우 상속 보다는 합성(composition)을 통한 구현이 더 좋지 않을까?
 
 jpa에서 합성은 Embedded objects로 구현되어 있다.
+
+
+## 7.3 복합 키와 식별 관계 매핑
+
+### 7.3.1 식별 관계 vs 비식별 관계
+
+**식별 관계**
+
+식별 관계는 부모 테이블의 기본 키를 내려받아서 자식테이블의 기본 키 + 외래 키로 사용하는 관계다
+
+![image](https://user-images.githubusercontent.com/19490925/81799665-a49c9600-954c-11ea-855a-90b5c3739138.png)
+
+
+**비식별 관계**
+
+부모의 테이블의 기본 키를 받아서 자식 테이블의 외래키로만 사용하는 관계다.
+
+![image](https://user-images.githubusercontent.com/19490925/81799754-c269fb00-954c-11ea-80f8-c26b04685f35.png)
+
+
+최근 추세는 비식별 관계를 주로 사용하고 필요한 경우 식별 관계를 사용하는 추세다.
+
+### 7.3.2 복합 키: 비식별 관계 매핑
+
+jpa는 둘 이상의 컬럼으로 구성된 복합 기본키 매핑을 위해서 `@IdClass`와 `@EmbeddedId`를 지원한다
+
+**@IdClass**
+
+![image](https://user-images.githubusercontent.com/19490925/81800022-255b9200-954d-11ea-8c87-77daf04f1965.png)
+
+
+
+
 
 
 
