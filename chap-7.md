@@ -9,3 +9,6 @@
 ## 7.1 상속 관계 매핑
 관계형 데이터베이스에는 상속이라는 개념이 없다. 
 대신에 아래 그림과 같은 슈퍼타입-서브타입 관계(super type - sub type Relationship)이라는 모델링 기법이 있다.
+
+![image](https://user-images.githubusercontent.com/19490925/81796207-11f9f800-9548-11ea-95dc-5cb2e90b6921.png)
+
