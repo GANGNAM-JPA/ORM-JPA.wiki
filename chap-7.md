@@ -232,7 +232,12 @@ public class Child {
 
 ```
 @Entity 
-public cl
+public class Parent {
+
+  @EmbeddedId
+  private ParentId id;
+
+}
 
 @Embeddable
 public class ParentId implements Serializable {
@@ -240,6 +245,104 @@ public class ParentId implements Serializable {
   private String id2;
 }
 ```
+
+사용하기 위한 조건
+* Embeddable annotation을 붙여주어야 한다.
+* Serializable interface를 구현해야한다
+* equals, hashCode를 구현해야한다.
+-> 오버라이딩 하지 않는 다면 == 비교(동일성 비교)를 하기 때문에 의도한대로 동작하지 않을 수 있다
+
+
+**`@IdClass` vs `@EmbeddedId`**
+EmbeddId가 더 객체지향적일 수는 있지만 특정 상황에 jpql이 더 길어질 수 있다.
+
+### 7.3.2 복합 키: 식별 관계 매핑
+
+![image](https://user-images.githubusercontent.com/19490925/81806246-285b8000-9557-11ea-8241-092aa158a496.png)
+
+부모, 자식, 손자까지 계속 기본 키를 전달하는 관계
+
+```
+@Entity
+public class Parent {
+
+  @Id
+  private String id;
+
+}
+
+@Entity
+@IdClass(CHildId.class)
+public class Child {
+  
+  @Id
+  @ManyToOne
+  @JoinColumn(name = "PARENT_ID")
+  private Parent parent;
+  @Id
+  private String childId;
+
+}
+
+public class ChildId implements Serializable {
+  private String parent; // Child.parent 매핑
+  private String childId; // Child.childId 매핑
+}
+
+@Entity
+@IdClass(GrandChildId.class)
+public class GrandChild {
+  @Id
+  @ManyToOne
+  @JoinColumns({
+    @JoinColumn(name ="PARNET_ID")
+    @JoinColumn(name = "CHILD_ID")
+  })
+  private Long id;
+  @ManyToOne
+  private Child child;
+}
+```
+
+이처럼 식별 관계는 기본 키와 외래 키를 같이 매핑해야 한다. 식별자 매핑인 `@Id`와 연관관계 매핑인 `@ManyToOne`을 같이 사용하면 된다
+
+
+**`@EmbeddedId`와 식별 관계**
+
+
+```
+@Entity
+public class Parent {
+  @Id
+  private String id;
+}
+
+@Entity
+public class Child {
+
+  @EmbeddedId
+  private ChildId id;
+
+  @MapsId("parentId")
+  @ManyToOne
+  public Parent parent;
+
+}
+
+@Embeddable
+public class ChildId implements Serializable {
+  
+  private String parentId; // @MapsId("parentId")로 매핑
+  private String id;
+
+}
+
+@Entity
+public class GrandChild {
+
+}
+```
+
 
 
 
