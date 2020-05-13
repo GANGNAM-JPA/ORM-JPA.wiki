@@ -4,7 +4,7 @@
 
 ## 단방향 연관관계
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/f8eaf09f-f79f-4ed1-9d72-f7ba54bf533e/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/f8eaf09f-f79f-4ed1-9d72-f7ba54bf533e/Untitled.png)
+![5-1](https://user-images.githubusercontent.com/2491418/81809574-92c2ef00-955c-11ea-8949-7e74429549e8.png)
 
 - 객체 연관관계
     - 회원 객체는 [`Member.team`](http://member.team) 필드로 팀 객체와 연관관계를 맺는다.
@@ -42,7 +42,7 @@
 
 이제 `JPA`를 사용해서 둘을 매핑 해보자.
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/36402771-dcc2-456e-a6a8-226968c11c0d/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/36402771-dcc2-456e-a6a8-226968c11c0d/Untitled.png)
+![5-2](https://user-images.githubusercontent.com/2491418/81809575-935b8580-955c-11ea-935b-0be11ab5fca0.png)
 
 ```java
 @Entity
@@ -218,7 +218,7 @@ public class Team {
 
 연관관계의 주인은 테이블에 외래 키가 있는 곳으로 정해야 한다. 여기서는 회원 테이블이 외래 키를 가지고 있으므로 `Member.team`이 주인이 된다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/019e00ee-0e41-472b-a619-c6bedbb854da/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/019e00ee-0e41-472b-a619-c6bedbb854da/Untitled.png)
+![5-3](https://user-images.githubusercontent.com/2491418/81809579-93f41c00-955c-11ea-9406-5e9d3ba67f3b.png)
 
 ## 양방향 연관관계의 주의점
 
