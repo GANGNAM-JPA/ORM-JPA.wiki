@@ -25,7 +25,7 @@
 
 다대일 <> 일대다 관계에서 연관관계 주인은 항상 다(N) 쪽이다.
 
-![img1](./img/img1.png)
+![img1](https://github.com/ddd4117/learning/tree/master/JPA/img/img1.png)
 
 - 회원은 Member.team으로 팀 엔티티를 참조할 수 있다
 - 팀에는 회원을 참조하는 필드가 없다.
@@ -35,7 +35,7 @@
 
 ### 6.1.2 다대일 양방향 [N:1, 1:N]
 
-![img2](./img/img2.png)
+![img2](https://github.com/ddd4117/learning/tree/master/JPA/img/img2.png)
 
 - 양방향 객체 연관관계에서 실선이 연관관계의 주인(Member.team)
 - 점선(Team.members)은 연관관계의 주인이 아님
@@ -105,7 +105,7 @@ public class Team {
 
 - 일대다 단뱡항 관계는 JPA2.0부터 지원
 
-![img3](./img/img3.png)
+![img3](https://github.com/ddd4117/learning/tree/master/JPA/img/img3.png)
 
 - 그림을 보면 Team.members가 Member 테이블의 TEAM_ID 외래키를 관리
 - 이 매핑은 반대쪽 테이블에 있는 외래 키를 관리
@@ -159,7 +159,7 @@ public class Member {
 - 다대일 관계는 항상 다(N) 쪽에 외래키가 있기 때문
 - 이런 이유로 `ManyToOne`에는 `mappedBy`속성이 없음
 
-![img4](./img/img4.png)
+![img4](https://github.com/ddd4117/learning/tree/master/JPA/img/img4.png)
 
 
 
@@ -224,7 +224,7 @@ public class Member {
 
 #### 단방향
 
-![img5](./img/img5.png)
+![img5](https://github.com/ddd4117/learning/tree/master/JPA/img/img5.png)
 
 ### 
 
@@ -262,7 +262,7 @@ public class Locker{
 
 #### 양방향
 
-![img6](./img/img6.png)
+![img6](https://github.com/ddd4117/learning/tree/master/JPA/img/img6.png)
 
 ```java
 @Entity
@@ -302,7 +302,7 @@ public class Locker{
 
 #### 단방향
 
-![img7](./img/img7.png)
+![img7](https://github.com/ddd4117/learning/tree/master/JPA/img/img7.png)
 
 - 일대일 관계 중 대상 테이블에 외래키가 있는 단방향 관계는 JPA에서 지원하지 않음
 - 이 때는 Locker에서 Member로의 방향으로 수정하거나 양방향 관계로 만들고 Locker를 연관관계의 주인으로 설정
@@ -311,7 +311,7 @@ public class Locker{
 
 #### 양방향
 
-![img8](./img/img8.png)
+![img8](https://github.com/ddd4117/learning/tree/master/JPA/img/img8.png)
 
 ```java
 @Entity
@@ -359,7 +359,7 @@ public class Locker{
 - 정규화된 테이블 2개로 다대다 관계를 표현할 수 없음
 - 그래서 보통 다대일, 일대다 관계로 풀어낸다
 
-![img9](./img/img9.png)
+![img9](https://github.com/ddd4117/learning/tree/master/JPA/img/img9.png)
 
 - 그런데 객체는 다대다 관계를 표현할 수 있다.
 
@@ -481,12 +481,12 @@ public class Product{
 - 연결 테이블을 자동으로 처리해주어 편리하지만 실무에 사용하기엔 무리가 있음
 - 보통은 연결 테이블에 주문 수량, 주문 일자가 더 필요
 
-![img10](./img/img10.png)
+![img10](https://github.com/ddd4117/learning/tree/master/JPA/img/img10.png)
 
 - 이렇게 필드를 더 추가하면 ManyToMany를 사용할 수 없음
 - 다시 일대다, 다대일 엔티티로 풀어 내야함
 
-![img11](./img/img11.png)
+![img11](https://github.com/ddd4117/learning/tree/master/JPA/img/img11.png)
 
 
 
