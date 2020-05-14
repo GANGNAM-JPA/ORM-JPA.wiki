@@ -24,8 +24,7 @@
 ### 6.1.1 다대일 단방향
 
 다대일 <> 일대다 관계에서 연관관계 주인은 항상 다(N) 쪽이다.
-
-![img1](https://github.com/ddd4117/learning/tree/master/JPA/img/img1.png)
+<img src="https://github.com/ddd4117/learning/tree/master/JPA/img/img1.png">
 
 - 회원은 Member.team으로 팀 엔티티를 참조할 수 있다
 - 팀에는 회원을 참조하는 필드가 없다.
