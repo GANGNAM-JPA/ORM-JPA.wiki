@@ -350,8 +350,308 @@ public class GrandChild {
 }
 
 @Embeddable
-public class 
+public class GrandChildId implements Serializable {
+
+  private ChildId childId; // @MapsId("childId")로 매핑
+
+}
+
 ```
+
+### 7.3.4 비식별 관계로 구현
+
+![image](https://user-images.githubusercontent.com/19490925/81905955-6e205300-9600-11ea-87dc-948e2c9f21d6.png)
+
+
+```
+@Entity
+public class Parent {
+
+  @Id @GeneratedValue
+  @Column(name = "PARENT_ID")
+  private Long id;
+
+}
+
+@Entity
+public class Child {
+
+  @Id @GeneratedValue
+  @Column(name = "CHILD_ID")
+  private Long id;
+  
+  @ManyToOne
+  @JoinColumn(name = "PARENT_ID")
+  private Parent parent;
+
+}
+
+@Entity
+public class GrandChild {
+ 
+  @Id @GeneratedValue
+  @Column(name = "GRANDCHILD_ID")
+  private Long id;
+  
+  @ManyToOne
+  @JoinColumn(name = "CHILD_ID")
+  private Child child;
+
+}
+```
+
+### 7.3.5 일대일 식별 관계
+
+![image](https://user-images.githubusercontent.com/19490925/81906394-2221de00-9601-11ea-8916-487a2ac77db5.png)
+
+```
+@Entity
+public class Board {
+
+  @Id @GeneratedValue
+  private Long id;
+  
+  @OneToOne(mappedBy = "board")
+  private BoardDetail boardDetail;
+}
+
+@Entity
+public class BoardDetail {
+  
+  @Id
+  private Long id;
+
+  @MapsId // BoardDetail.boardId 매핑
+  @OneToOne
+  @JoinColumn(name = "BOARD_ID")
+  private Board board;
+
+}
+
+```
+
+### 7.3.6 식별, 비식별 관계의 장 단점
+
+일반적으로 비식별 관계를 선호한다.
+
+* 식별 관계는 2개 이상의 컬럼을 합해서 복합 기본 키를 만들어야 하는 경우가 많다
+* 식별 관계와는 다르게 비즈니스와 전혀 관계 없는 값을 키 값으로 사용한다
+* 테이블 구조가 유연하다
+* 복합 키를 만들기 위해서는 많은 노력이 필요하다
+
+
+물론 식별 키가 지니는 장점도 있다.
+
+* 키 인덱스를 활용하기 좋고
+* 특정 상황에서 조인 없이 하위테이블을 조회할 수 있다.
+
+
+
+
+### 7.4 조인 테이블
+
+데이터베이스에서 테이블간의 연관관계를 설계하는 방법은 크게 2가지다
+
+* 조인 컬럼 사용(외래 키)
+* 조인 테이블 사용(테이블 사용)
+
+**조인 컬럼 사용**
+
+![image](https://user-images.githubusercontent.com/19490925/81907175-5053ed80-9602-11ea-92e9-0261bce71536.png)
+
+* LOCKER_ID는 NULL 값이 들어가는 경우가 많은 선택적 비식별 관계이다
+
+
+**조인 테이블 사용**
+
+![image](https://user-images.githubusercontent.com/19490925/81907305-82fde600-9602-11ea-8bfd-e1ae9f86f562.png)
+
+
+* 조인 테이블의 단점은 테이블을 추가해야된다는 것이다.
+* 필요에 따라서 사용하는 것이 좋다
+
+
+### 7.4.1 일대일 조인 테이블
+
+![image](https://user-images.githubusercontent.com/19490925/81907475-cb1d0880-9602-11ea-9ad7-8fef929b898f.png)
+
+
+
+```
+
+@Entity
+public class Parent {
+
+  @Id @GeneratedValue
+  @Column(name = "PARENT_ID")
+  private Long id;
+  
+  @OneToOne
+  @JoinTable(name = "PARENT_CHILD",
+    joinColumns = @JoinColumn(name = "PARENT_ID"),
+    inverseJoinColumns = @JoinColumn(name = "CHILD_ID")
+  )
+  private Child child;
+
+}
+
+@Entity
+public class Child {
+
+  @Id @GeneratedValue
+  @Column(name = "CHILD_ID")
+  private Long id;
+ 
+ 
+}
+
+```
+
+
+**`@JoinTable`속성**
+* name: 매핑할 조인 테이블 이름
+* joinColumns: 현재 엔티티를 참조하는 외래 키
+* inverseJoinColumns: 반대방향 엔티티를 참조하는 외래 키
+
+
+### 7.4.2 일대다 조인 테이블
+
+![image](https://user-images.githubusercontent.com/19490925/81907924-77f78580-9603-11ea-9f7d-03e9f7397a23.png)
+
+
+```
+
+@Entity
+public class Parent {
+
+  @Id @GeneratedValue
+  @Column(name = "PARENT_ID")
+  private Long id;
+  
+  @OneToMany
+  @JoinTable(name = "PARENT_CHILD",
+    joinColumns = @JoinColumn(name = "PARENT_ID"),
+    inverseJoinColumns = @JoinColumn(name = "CHILD_ID")
+  )
+  private Child child;
+
+}
+
+@Entity
+public class Child {
+
+  @Id @GeneratedValue
+  @Column(name = "CHILD_ID")
+  private Long id;
+ 
+ 
+}
+
+```
+
+
+### 7.4.3 다대일 조인 테이블
+
+```
+
+@Entity
+public class Parent {
+
+  @Id @GeneratedValue
+  @Column(name = "PARENT_ID")
+  private Long id;
+  
+  @OneToMany(mappedBy = "parent")
+  private List<Child> child;
+
+}
+
+@Entity
+public class Child {
+
+  @Id @GeneratedValue
+  @Column(name = "CHILD_ID")
+  private Long id;
+ 
+  @ManyToOne(optional = false)
+  @JoinTable(name = "PARENT_CHILD",
+    joinColumns = @JoinColumn(name = "CHILD_ID"),
+    inverseJoinColumns = @JoinColumn(name = "PARENT_ID")
+  )
+  private Parent parent;
+ 
+}
+
+```
+
+
+### 7.4.4 다대다 조인 테이블
+
+
+![image](https://user-images.githubusercontent.com/19490925/81908992-f56fc580-9604-11ea-9de6-0659567b00b3.png)
+
+```
+
+@Entity
+public class Parent {
+
+  @Id @GeneratedValue
+  @Column(name = "PARENT_ID")
+  private Long id;
+  
+  @ManyToOne
+  @JoinTable(name = "PARENT_CHILD",
+    joinColumns = @JoinColumn(name = "PARENT_ID"),
+    inverseJoinColumns = @JoinColumn(name = "CHILD_ID")
+  )
+  private List<Child> child;
+
+}
+
+@Entity
+public class Child {
+
+  @Id @GeneratedValue
+  @Column(name = "CHILD_ID")
+  private Long id;
+   
+}
+
+```
+
+## 7.5 엔티티 하나에 여러 테이블 매핑
+
+![image](https://user-images.githubusercontent.com/19490925/81909241-44b5f600-9605-11ea-80cd-2eb3d88fe66e.png)
+
+```
+@Entity
+@Table(name = "BOARD")
+@SecondaryTable(name = "BOARD_DETAIL",
+  pkJoinColumns = @PrimaryKeyJoinColumn(name = "BOARD_DETAIL_ID"))
+public class Board {
+
+  @Id @GeneratedValue
+  private Long id;
+
+  @Column(table = "BOARD_DETAIL") // 테이블 지정을 통해 특정 테이블의 컬럼 정보를 매핑
+  private String content
+
+}
+```
+
+
+**`@SecondaryTable`보다는 두 테이블을 각각의 엔티티에 매핑후 일대일 연관관계로 만드는 것을 권장한다**
+
+
+
+
+
+
+
+
+
+
+
 
 
 
