@@ -19,6 +19,8 @@
 ## 10.2.14 엔티티 직접 사용 - JPQL 
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
 
+<br>
+
 # 10.3 Criteria 쿼리 
 ## 10.3.1 기초 - Criteria 
 ## 10.3.2 쿼리 생성 - Criteria 
@@ -34,6 +36,8 @@
 ## 10.3.12 동적 쿼리 - Criteria 
 ## 10.3.13 함수정리 - Criteria 
 ## 10.3.14 메타모델 API - Criteria 
+
+<br>
 
 # 10.4 QueryDSL 
 ## 10.4.1 설정 - QueryDSL 
@@ -57,18 +61,22 @@
 ## 10.5.4 정리 
 ## 10.5.5 Stored Procedure(JPA 2.1)
 
+<br>
+
 # 10.6 객체지향 쿼리 심화
 ## 10.6.1 벌크연산
 ## 10.6.2 영속성컨택스트와 JPQL
 ## 10.6.3 find() vs JPQL 
 ## 10.6.4 JPQL과 플러시 모드 
 
+<br>
+
 # 10.7 정리
 ## 정리 
 - JPQL은 SQL을 추상화해서 특정 DB에 종속되지 않는다.
-Creteria나 QueryDQL은 JPQL을 만들어주는 비럳 역할을 할 뿐이므로 JPQL을 잘 알아야 한다.
-Creteria나 QueryDQL 를 사용하면 동적으로 변하는 쿼리 작성 가능
-Creteria  -> JPA지원 O, 직관적 X
-QueryDSL -> JPA지원 X 직관적 O
-JPA도 Native SQL을 지원하나 DBMS 변경시 SQL 작성 규칙이 다르면, 쿼리 모두 수정해야 되는 상황. 최대한 JPQL 사용.
-JPQL -> 대량 데이터 수정 삭제하는 벌크연산 지원
+- Creteria나 QueryDQL은 JPQL을 만들어주는 비럳 역할을 할 뿐이므로 JPQL을 잘 알아야 한다.
+- Creteria나 QueryDQL 를 사용하면 동적으로 변하는 쿼리 작성 가능
+- Creteria  -> JPA지원 O, 직관적 X
+- QueryDSL -> JPA지원 X 직관적 O
+- JPA도 Native SQL을 지원하나 DBMS 변경시 SQL 작성 규칙이 다르면, 쿼리 모두 수정해야 되는 상황. 최대한 JPQL 사용.
+- JPQL -> 대량 데이터 수정 삭제하는 벌크연산 지원
