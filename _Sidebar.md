@@ -8,9 +8,9 @@
 # 1주차
 ### [Quick start](Quick-start)	 
 
- [챕터 1](chap-1)	
+ [chap 01](chap-1)	
 
- [챕터 3](chap-3)	
+ [chap 03](chap-3)	
 
 # 2주차
 
