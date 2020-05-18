@@ -142,6 +142,102 @@ Member.class)
 
 
 ## 10.2.3  프로젝션 - JPQL 
+- 조회할 대상을 지정하는 것
+- 프로젝션 대상인 3가지 엔티티，엠비디드 타입，스칼라 타입 그리고 3가지의 복합과 NEW 명령어에 대해 알아보자.
+#### 엔티티 
+- 엔티티를 프로젝션 대상으로 사용
+- 조회한 엔티티는 영속성 컨텍스트에서 관리
+```sql
+SELECT m FROM Member m //회원
+SELECT m.team FROM Member m //팀
+```
+#### 엠비디드 
+- 임베디드 타입은 엔티티 타입이 아닌 값 타입
+- 영속성 컨텍스트에서 관리 X
+- 조회의 시작점이 될 수 없다는 제약
+```java
+String query = "SELECT a FROM Address a”;
+
+String query = "SELECT o.address FROM Order o";
+List<Address> addresses = em.createQuery(query, Address.class)
+.getResultList();
+
+```
+#### 스칼라 
+- 숫자，문자，날짜와 같은 기본 데이터 타입
+```java
+// 1
+List<String> usernames =
+em.createQuery("SELECT username FROM Member m", String.class)
+.getResultList();
+
+// 2 통계쿼리
+Double orderAmountAvg =
+em.createQuery("SELECT AVG(o.orderAmount) FROM Order o”, Double.class)
+.getSingleResult();
+```
+
+#### 여러값 조회
+```java
+// 1 
+List<Object[]> resultList =
+em.createQuery("SELECT m.username, m.age FROM Member m")
+.getResultList();
+for (Object[] row : resultList) {
+String username = (String) row[0];
+Integer age = (Integer) row[1];
+}
+
+// 2 
+List<Object[]> resultList =
+em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
+.getResultList ();
+for (Object[] row : resultList) {
+Member member = (Member) row[0]; //엔티티
+Product product = (Product) row [ 1 ]; //엔티티
+int orderAmount = (Integer) row [2]; //스칼라
+```
+- 이때도 조회한 엔티티는 영속성 컨텍스트에서 관리
+
+#### NEW 명령어
+- 실제 개발시 Object[] 직접 사용 X, UserDTO 처럼 의미 있는 객체로 변환해서 사용
+```java
+//사용전 
+List<Object[]> resultList =
+em.createQuery("SELECT m.username, m.age FROM Member m").getResultList();
+//객체 변환 작업
+List<UserDTO> userDTOs = new ArrayList<UserDTO>();
+for (Object[] row : resultList) {
+UserDTO userDTO = new UserDTO((String)row[0], (Integer)row[l]);
+userDTOs.add(userDTO);
+}
+return userDTOs;
+
+// 사용후
+TypedQuery<UserDTO> query =
+em.createQuery("SELECT new jpabook.jpql.UserDTO(m.username, m.age)
+FROM Member m”, UserDTO.class);
+List<UserDTO> resultList = query.getResultL丄st();
+
+```
+- TypeQuery 사용할 수 있어서 지루한 객체 변환 작업을 줄일 수 있다.
+
+#### 주의사항
+1. 패키지 명을 포함한 전체 클래스 명을 입력해야 한다.(new jpabook.jpql.UserDTO(m.username, m.age))
+2. 순서와 타입이 일치하는 생성자가 필요하다.
+
+```java
+public class UserDTO {
+private String username;
+private int age;
+public UserDTO(String username, int age) {
+this.username = username;
+this.age = age;
+}
+//...
+}
+
+```
 
 
 ## 10.2.4 페이징 API - JPQL 
