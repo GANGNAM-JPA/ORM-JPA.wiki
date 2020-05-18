@@ -90,7 +90,7 @@ SELECT username FROM Member m; -- X
 - 반환할 타입을 명확하게 지정할 수 있으면, TypeQuery 객체
 - 지정할 수 없으면, Query 객체를 사용
 
-- TypeQuery 예제
+#### TypeQuery 예제
 ```java
 TypedQuery<Meniber> query =
       em.createQuery ("SELECT m FROM Member m" , Member.class) ;
@@ -99,7 +99,7 @@ for (Member member : resultList) {
    System.out.printin("member = ” + member);
 }
 ```
-- Query 예제
+#### Query 예제
   - 2개 반환(username, age)으로 조회대상 타입이 명확하지 않음.
 ```java
 Query query =
@@ -117,7 +117,28 @@ for (Object o : resultList) {
   - 결과가 없으면 `NoResultException` 예외가 발생한다.
   - 결과과 1 개보다 많으면 `NonUniqueResultException` 예외가 발생한다.
 
+
 ## 10.2.2 파라미터 바인딩 - JPQL 
+
+```java
+// 이름 기준파라미터
+String usernameParam = "Userl";
+TypedQuery<Member> query =
+em.createQuery("SELECT m FROM Member m where m.username = :username",
+Member.class);
+query.setParameter("username", usernameParam);
+List<Member> resultList = query.getResultList();
+
+// 위치 기준파라미터
+List<Member> members =
+em.createQuery("SELECT m FROM Member m where m.username = :username",
+Member.class)
+.setParameter("username", usernameParam)
+.getResultList();
+```
+- 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확
+- SQL 인젝션 공격 대응책
+  - 위험코드 "select m from Member m where m.username = '" + usernameParam + "'"
 
 
 ## 10.2.3  프로젝션 - JPQL 
