@@ -1,7 +1,7 @@
 # 0주차
 ### [Quick start](Quick-start)	 
 
- [소개](Examples)	
+ [소개](소개)	
 
  [Features](Features)	
 
