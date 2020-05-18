@@ -13,7 +13,7 @@ Welcome to the ORM-JPA wiki!
 * [[chpater 5] 연관관계 매핑 기초 @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-5) 
 
 ## 3주차
-[우아한테크 유투브 라이브 ](https://www.youtube.com/watch?v=cflK7FTGPlg)  
+* [우아한테크 유투브 라이브 ](https://www.youtube.com/watch?v=cflK7FTGPlg)  
 
 ## 4주차
 * [[chpater 6] 다양한 연관관계 매핑 @taehyun](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-6) 
