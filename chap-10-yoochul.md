@@ -1,8 +1,71 @@
 # 10.1 객체지향 쿼리
 
-<br>
+### 전 챕터 사용방식
+
+- 식별자로 조회 EntityManager.find()
+- 객체 그래프 탐색 (예: a.getB().get(O)) 
+
+ 
+나이가 30살 이상인 회원을 모두 검색하고 싶다면 좀 더 현실적이고 복잡한 검색 방법이 필요
+
+
+## 미리보기
+
+### 객체지향 쿼리 종류 
+
+1. JPQL
+  + 엔티티 객체를 조회하는 객체지향 쿼리
+  + JPQL은 SQL을 추상화해서 특정 데이터베이스에 의존 X
+  + 엔티티 직접 조회，묵시적 조인，다형성 지원으로 SQL보다 코드가 간결
+2. Criteria
+  + JPA을 생성하는 빌더 클래스
+  + 프로그래밍 코드로 JPQL을 작성
+  + 런타임 시점 아닌 컴파일 시점에 오류를 발견할
+  + IDE를 사용하면 코드 자동완성을 지원
+  + 동적 쿼리를 작성하기 편리
+3. QueryDSL
+  + JPA을 생성하는 빌더 클래스
+  + 저자 Criteria보다 QueryDSL을 선호
+  + 어노테이션 프로세서를 사용해서 쿼리 전용 클래스를 만들어 한다.
+4. Native SQL
+  + JPQL이 지원하지 않는 기능도 있다. 이때는 네이티브 SQL을 사용
+5. JDBC 직접 사용，SQL 매퍼 프레임워크(마이바티스) 사용
+  + 언제쓰는가? 궁금...
+  + 강제로 플러시 필요(이유-JPA 우회에서 쿼리)하다. 안그럼
+
+```java
+------------- 유저이름이 KIM인 멤버만 뽑아내보자. ------------
+----------------------------------------------------------
+1. JPQL 
+String jpql = "select m from Member as m where m.username = 'kim'";
+List<Member> resultList = em.createQuery(jpql, Member.class).getResultList();
+----------------------------------------------------------
+2. Creteria 쿼리 
+CriteriaBuilder cb = em.getCriteriaBuilder();
+CriteriaQuery<Member> query = cb.createQuery(Member.class);
+
+Root<Member> m = query.from(Member.class);
+
+CriteriaQuery<Member> cq =
+	query.select(m).where( cb.equal(m.get("username"), "kim") );
+List<Member> resultList = em.createQuery(cq).getResultList();
+----------------------------------------------------------
+3. QueryDSL 
+JPAQuery query = new JPAQuery(em);
+QMember member = QMember.member;
+List<Member> members =
+	query.from(member).where(member.username.eq("kim")).list(member);
+----------------------------------------------------------
+4. Native SQL
+String sql = "SELECT ID, AGE, TEAM_ID, NAME FROM MEMBER WHERE NAME = 'kim'";
+List<Member> resultList =
+	em.createNativeQuery(sql, Member.class).getResultList();
+```
+
 
 # 10.2 JPQL
+![UML과 ERD](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M7_OctblBX79rojJrUS%2F-M7_Qinp1926awahT2l9%2Fimage.png?alt=media&token=46ac7dc5-688e-477d-8eec-a610029a36d1)
+
 ## 10.2.1 기본 문법과쿼리 API - JPQL 
 ## 10.2.2 파라미터 바인딩 - JPQL 
 ## 10.2.3  프로젝션 - JPQL 
@@ -72,7 +135,7 @@
 <br>
 
 # 10.7 정리
-## 정리 
+## :star: 정리 
 - JPQL은 SQL을 추상화해서 특정 DB에 종속되지 않는다.
 - Creteria나 QueryDQL은 JPQL을 만들어주는 비럳 역할을 할 뿐이므로 JPQL을 잘 알아야 한다.
 - Creteria나 QueryDQL 를 사용하면 동적으로 변하는 쿼리 작성 가능
