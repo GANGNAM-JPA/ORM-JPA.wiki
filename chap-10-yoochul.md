@@ -286,17 +286,114 @@ query.getResultList（） ;
 ```
 - 페이징 SQL 더 최적화하려면 Native SQL 사용
 
-## 10.2.5 집합과정렬 - JPQL 
+## 10.2.5 집합과 정렬 - JPQL 
+#### 집합함수 사용
+```SQL
+select
+COUNT (m) , //회원수
+SUM(m.age), //나이합
+AVG(m.age), //의롸01
+MAX (m.age), //최대 나이
+MIN (m. age) //최소 나이
+from Member m
+```
 
+|함수|설명|
+|-|-|
+|COUNT|결과 수를 구한다. 반환 타입: Long|
+|MAX, MIN|최대, 최소 값을 구한다. 문자, 숫자, 날짜 등에 사용한다.|
+|AVG|평균값을 구한다. 숫자타입만 사용할 수 있다. 반환 타입: Double|
+|SUM|합을 구한다. 숫자타입만 사용할 수 있다. 반환 타입: 정수합 Long, 소수합: Double, Biginteger합: Biginteger, BigDecimal합: BigDecimal|
 
+#### 참고사항
+- NULL 값은 무시하므로 통계에 잡히지 않는다(DISTINCT가 정의되어 있어도 무시된다).
+- 만약 값이 없는데 SUM, AVG, MAX, MIN 함수를 사용하면 NULL 값이 된다. 단, COUNT는 0이 된다.
+- DISTINCT를 COUNT에서 사용할 때 임베디드 타입은 지원하지 않는다.
 
+#### GROUP BY, HAVING
+- 팀 이름을 기준으로 그룹별로 묶어서 통계
+```sql
+select t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age),
+MIN(m.age)
+from Member m LEFT JOIN m.team t
+GROUP BY t.name
+```
+- 그룹별 통계 데이터 중에서 평균나이가 10살 이상인 그룹을 조회
+```sql
+s e l e c t t. n a m e , C O U N T ( m . a g e ), S U M ( m . a g e ), A V G ( m . a g e ), M A X( m . a g e ),
+MIN(m.age)
+from Member m LEFT JOIN m.team t
+GROUP BY t.name
+HAVING AVG(m.age) >= 10
+```
+- 보통 전체 데이터를 기준으로 처리하므로 실시간으로 사용하기엔 부담
+- 사용자가 적은 새벽에 통계 쿼리를 실행
 
-
-
+#### ORDER BY
+- 결과를 정렬
+```sql
+select t.name, COUNT(m.age) as ent
+from Member m LEFT JOIN m.team t
+GROUP BY t.name
+ORDER BY ent
+```
 
 
 ## 10.2.6 JPQL 조인 - JPQL 
+```sql
+1. 내부조인 
+SELECT m FRCM Member m INNER JOIN m. team t where t.name = :teamName
+2. 외부조인
+SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
+3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
+SELECT t, m FROM Team t LEFT JOIN t.members m --일대다
+4. 세타조인  
+select count(m) from Member m, Team t where m.username = t.name
+```
+```java
+String teamName = "팀A";
+String query = "여기 원하는 조인 쿼리를 넣는다."
++ "WHERE t.name = :teamName";
+List<Member> members = em.createQuery(query, Member.class)
+.setParameter("teamName", teamName)
+.getResultList();
+
+```
+- JPA 2.1 부터 조인시 ON 절 지원.
+```sql
+select m,t from Member m left join m.team t on t.name = 'A'
+```
+
+
 ## 10.2.7 페치 조인 - JPQL 
+- SQL 조인의 종류는 아니고 JPQL에서 성능 최적화를 위해 제공하는 기능
+- 연관된 엔티티나 컬렉션을 한 번에 같이 조회하는 기능
+
+#### 엔티티 페치 조인
+```sql
+//회원 엔티티를 조회하면서 연관된 팀 엔티티도 함께 조회
+select m from Member m join fetch m.team
+```
+
+아래 설명할 정도로 책이 깔끔하지안은거 가타
+#### 컬렉션페치조인 
+#### 페치 조인과 DISTINCT
+Q. distinct는 컬렉션 패치조인하고 꼭 가이 써야 하는가?
+#### 페치 조인의 특징과 한계
+- 특징
+ - 페치 조인은 글로벌 로딩 전략보다 우선한다(`@0neToMany(fetch = FetchType.LAZY)` //글로벌 로딩 전략)
+ - 글로벌 로딩 전략을 지연 로딩으로 설정해도 JPQL에서 페치 조인을 사용하면 페치 조인을 적용해서 함께 조회
+ - 따라서 지연 로딩을 사용하고 최적화가 필요하면 페치 조인을 적용하는 것이 효과적
+- 한계
+ - 페치 조인 대상에는 별칭을 줄 수 없다. 따라서 SELECT, WHERE 절，서브 쿼리에 페치 조인 대상을 사용할 수 없다. (하이버네이트는 지원)
+ - 둘 이상의 컬렉션을 페치할 수 없다. 카테시안 곱이 만들어지므로 주의. 
+ - 컬렉션을 페치 조인하면 페이징 API（setFirstResult, setMaxResults）를 사용할 수 없다. 컬렉션(일대다)이 아닌 단일 값 연관 필드（일대일，다대일）들은 페치 조인을 사용해도 페이징 API를 사용할 수 있다.
+
+#### 페치조인 정리
+- 페치 조인은 실무에서 자주 사용
+- 객체 그래프를 유지할 때 사용하면 효과적?
+- 여러 테이블을 조인해서 엔티티가 가진 모양이 아닌 전혀 다른 결과를 내야 하다면 억지로 페치 조인을 사용하기보다는 여러 테이블에서 필요한 필드들만 조회해서 DTO로 반환하는 것이 더 효과적일 수 있다.
+
 ## 10.2.8 경로표현식 - JPQL 
 ## 10.2.9 서브 쿼리 - JPQL 
 ## 10.2.10 조건식 - JPQL 
