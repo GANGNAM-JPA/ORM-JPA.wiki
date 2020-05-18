@@ -7,36 +7,28 @@
 #### [chap 03](chap-3)	
 
 # 2주차
-#### [chap 0](chap-4)	
-#### [chap 0](chap-5)	
+#### [chap 04](chap-4)	
+#### [chap 05](chap-5)	
 
 # 3주차
 #### [우아한테크 유투브](https://www.youtube.com/watch?v=cflK7FTGPlg)
 
 # 4주차
-#### [chap 0](chap-6)	
-#### [chap 0](chap-7)	
+#### [chap 06](chap-6)	
+#### [chap 07](chap-7)	
 
 # 5주차
-#### [chap 0](chap-8)	
-#### [chap 0](chap-9)	
+#### [chap 08](chap-8)	
+#### [chap 09](chap-9)	
 
 # 6주차
 #### [chap 10](chap-10)	
 #### [chap 11](chap-11)	
 
 # 7주차
-#### [chap 0](chap-)	
-#### [chap 0](chap-)	
+#### [chap 12](chap-)	
+#### [chap 13](chap-)	
 
 # 8주차
-#### [chap 0](chap-)	
-#### [chap 0](chap-)	
-
-# 9주차
-#### [chap 0](chap-)	
-#### [chap 0](chap-)	
-
-# 10주차
-#### [chap 0](chap-)	
-#### [chap 0](chap-)	
+#### [chap 14](chap-)	
+#### [chap 15](chap-)	
