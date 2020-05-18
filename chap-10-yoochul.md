@@ -12,7 +12,7 @@
 ## 미리보기
 
 ### 객체지향 쿼리 종류 
-
+아래 없어도 될거 같음...
 1. JPQL
   + 엔티티 객체를 조회하는 객체지향 쿼리
   + JPQL은 SQL을 추상화해서 특정 데이터베이스에 의존 X
@@ -65,11 +65,67 @@ List<Member> resultList =
 
 # 10.2 JPQL
 ![UML과 ERD](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M7_OctblBX79rojJrUS%2F-M7_Qinp1926awahT2l9%2Fimage.png?alt=media&token=46ac7dc5-688e-477d-8eec-a610029a36d1)
+- 
+  - Address는 임베디드 타입인데 이것은 값 타입이므로 UML에서 스테레오 타입을 사용해 <<Value>> 로 정의
+  - 주문에 제품 한종류만 담을 수 있고, 한종류 제품 여러개 가능. JPQL 이해목적으로 단순화.
+
+
+### 시작하기 전에 JPQL의 특징 정리
+- 객체지향 쿼리이기 때문에, 테이블을 대상으로 쿼리하는 것이 아니라 엔티티 객체를 대상으로 쿼리한다.
+- SQL을 추상화해서 특정 데이터베이스 SQL에 의존하지 않는다.
 
 ## 10.2.1 기본 문법과쿼리 API - JPQL 
+- INSERT문만 은 없다. persist() 사용.
+- JPQL에서 UPDATE, DELETE = 벌크 연산, 10.6절에서 설명
+- 대소문자 구분, 다만,  SELECT, FROM, AS 같은 JPQL 키워드는 대소문자를 구분 X
+- 클래스 명이 아니라 엔티티명
+- JPQL은 별칭을 필수(Alias=Identification variable)
+
+```sql
+SELECT m.username FROM Member m; -- O
+SELECT username FROM Member m; -- X
+```
+### TypeQuery, Query
+- 작성한 JPQL을 실행하려면 쿼리 객체 필요
+- 반환할 타입을 명확하게 지정할 수 있으면, TypeQuery 객체
+- 지정할 수 없으면, Query 객체를 사용
+
+- TypeQuery 예제
+```java
+TypedQuery<Meniber> query =
+      em.createQuery ("SELECT m FROM Member m" , Member.class) ;
+List<Member> resultList = query.getResultList();
+for (Member member : resultList) {
+   System.out.printin("member = ” + member);
+}
+```
+- Query 예제
+  - 2개 반환(username, age)
+```java
+Query query =
+      em.createQuery (" SELECT m.username, m.age from Mennber m") ; 
+List resultList = query.getResultList();
+for (Object o : resultList) {
+   Object [] result = (Object []) o; //결과가둘 이상이면 Object [] 반환
+   System.out.printin("username = " + result[0]);
+   System.out.printin("age = " + result[1]);
+}
+```
+
+
+
+
+
+
 ## 10.2.2 파라미터 바인딩 - JPQL 
+
+
 ## 10.2.3  프로젝션 - JPQL 
+
+
 ## 10.2.4 페이징 API - JPQL 
+
+
 ## 10.2.5 집합과정렬 - JPQL 
 ## 10.2.6 JPQL 조인 - JPQL 
 ## 10.2.7 페치 조인 - JPQL 
