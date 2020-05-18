@@ -6,11 +6,8 @@
  [오프라인모임](오프라인모임)	
 
 # 1주차
-### [Quick start](Quick-start)	 
-
- [chap 01](chap-1)	
-
- [chap 03](chap-3)	
+### [chap 01](chap-1)	
+### [chap 03](chap-3)	
 
 # 2주차
 
