@@ -14,7 +14,6 @@ Welcome to the ORM-JPA wiki!
 
 ## 3주차
 * [우아한테크 유투브 라이브 ](https://www.youtube.com/watch?v=cflK7FTGPlg)  
-* 자료
 
 ## 4주차
 * [[chapter 6] 다양한 연관관계 매핑 @taehyun](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-6) 
