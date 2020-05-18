@@ -20,8 +20,8 @@ Welcome to the ORM-JPA wiki!
 * [[chapter 7] 고급 매핑 @jungho](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-7) 
 
 ## 5주차
-* [[chapter 7] 프록시와 연관관계 관리 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-8) 
-* [[chapter 8] 값 타입 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
+* [[chapter 8] 프록시와 연관관계 관리 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-8) 
+* [[chapter 9] 값 타입 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
 
 ## 6주차
 * [[chapter 10] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
