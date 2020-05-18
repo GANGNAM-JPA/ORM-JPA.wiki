@@ -8,9 +8,9 @@
 # 1주차
 ### [Quick start](Quick-start)	 
 
- [Examples](Examples)	
+ [챕터 1](chap-1)	
 
- [Features](Features)	
+ [챕터 3](chap-3)	
 
 # 2주차
 
