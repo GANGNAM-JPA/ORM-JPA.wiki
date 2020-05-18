@@ -12,4 +12,4 @@ Welcome to the ORM-JPA wiki!
 * [[chpater 6] 다양한 연관관계 매핑 @taehyun](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-6) 
 * [[chpater 7] 고급 매핑 @jungho](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-7) 
 
-* [[chpater 9] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
+* [[chpater 10] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
