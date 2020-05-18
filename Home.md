@@ -7,9 +7,21 @@ Welcome to the ORM-JPA wiki!
 ## 1주차
 * [[chpater 1] JPA 소개 @incheol](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-1) 
 * [[chpater 3] 영속성 관리 @hyungjoon](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-3) 
+
+## 2주차
 * [[chpater 4] 엔티티 매핑 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-4) 
 * [[chpater 5] 연관관계 매핑 기초 @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-5) 
+
+## 3주차
+[우아한테크 유투브 라이브 ](https://www.youtube.com/watch?v=cflK7FTGPlg)  
+
+## 4주차
 * [[chpater 6] 다양한 연관관계 매핑 @taehyun](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-6) 
 * [[chpater 7] 고급 매핑 @jungho](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-7) 
 
+## 5주차
+* [[chpater 7] 프록시와 연관관계 관리 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-8) 
+* [[chpater 8] 값 타입 @](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
+
+## 6주차
 * [[chpater 10] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
