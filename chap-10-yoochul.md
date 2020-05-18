@@ -243,9 +243,58 @@ this.age = age;
 
 
 ## 10.2.4 페이징 API - JPQL 
+- 데이터베이스마다 페이징을 처리하는 SQL 문법이 다르다. (오라클, SQLServer 너무 어렵다. 365페이지 참조)
+```sql
+//MySQL
+SELECT
+M.ID AS ID,
+M.AGE AS AGE,
+M.TEAM_ID AS TEAM_ID,
+M.NAME AS NAME
+FROM
+MEMBER M
+ORDER BY
+M.NAME DESC LIMIT ?, ?
 
+//오라클
+SELECT *
+FROM
+( SELECT ROW_.*, ROWNUM ROWNUM_
+FROM
+( SELECT 
+M.ID AS ID,
+M.AGE AS AGE,
+M.TEAM_ID AS TEAM_ID,
+M.NAME AS NAME
+FROM MEMBER M
+ORDER BY M.NAME
+) ROW_
+WHERE ROWNUM <= ?
+)
+WHERE ROWNUM_ > ?
+```
+- ?에 바인딩하는 값도 데이터베이스마다 다르다.
+
+#### 페이징 API 코드 (멤버 조회해서 11~30번째 가져오기)
+```java
+TypedQuery<Member> query =
+em.createQuery（"SELECT m FROM Member m ORDER BY m.username DESC”,
+Member.class）;
+query.setFirstResult（10）; //시작위치
+query.setMaxResults（20）; // 데이터수
+query.getResultList（） ;
+```
+- 페이징 SQL 더 최적화하려면 Native SQL 사용
 
 ## 10.2.5 집합과정렬 - JPQL 
+
+
+
+
+
+
+
+
 ## 10.2.6 JPQL 조인 - JPQL 
 ## 10.2.7 페치 조인 - JPQL 
 ## 10.2.8 경로표현식 - JPQL 
