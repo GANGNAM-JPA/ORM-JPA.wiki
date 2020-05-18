@@ -26,9 +26,9 @@
 #### [chap 11](chap-11)	
 
 # 7주차
-#### [chap 12](chap-)	
-#### [chap 13](chap-)	
+#### [chap 12](chap-12)	
+#### [chap 13](chap-13)	
 
 # 8주차
-#### [chap 14](chap-)	
-#### [chap 15](chap-)	
+#### [chap 14](chap-14)	
+#### [chap 15](chap-15)	
