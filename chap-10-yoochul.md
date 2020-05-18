@@ -100,7 +100,7 @@ for (Member member : resultList) {
 }
 ```
 - Query 예제
-  - 2개 반환(username, age)
+  - 2개 반환(username, age)으로 조회대상 타입이 명확하지 않음.
 ```java
 Query query =
       em.createQuery (" SELECT m.username, m.age from Mennber m") ; 
@@ -111,11 +111,11 @@ for (Object o : resultList) {
    System.out.printin("age = " + result[1]);
 }
 ```
-
-
-
-
-
+- 타입을 변환할 필요가 없는 TypeQuery를 사용하는 것이 더 편리
+- **query.getResultList()**: 결과를 예제로 반환. 결과가 없으면 빈 컬렉션을 반환
+- **query.getSingleResult()**: 결과가 정확히 하나일 때 사용
+  - 결과가 없으면 `NoResultException` 예외가 발생한다.
+  - 결과과 1 개보다 많으면 `NonUniqueResultException` 예외가 발생한다.
 
 ## 10.2.2 파라미터 바인딩 - JPQL 
 
