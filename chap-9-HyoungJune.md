@@ -271,6 +271,28 @@ public class AddressClone implements Cloneable{
     }
 
 }
+
+ public static void exClone(EntityManager em) throws CloneNotSupportedException {
+        MemberEmbeddClone member = new MemberEmbeddClone();
+        MemberEmbeddClone member1 = new MemberEmbeddClone();
+        member.setUsername("형준");
+        member1.setUsername("먕준");
+
+        AddressClone a = new AddressClone("old");
+        AddressClone b = (AddressClone) a.clone();
+        b.setCity("new");
+
+        member.setHomeAddress(a);
+        member1.setHomeAddress(b);
+
+
+
+        em.persist(member);
+        em.persist(member1);
+
+        em.flush();
+    }
+
 ```
 
 ### 불변 객체
