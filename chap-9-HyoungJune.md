@@ -248,6 +248,30 @@ member1과 member2의 도시는 모두 NewCity로 들어간다.
 
 ### Clone을 만드는 방법
 
+```java
+@Embeddable
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class AddressClone implements Cloneable{
+    @Column
+    private String city;
+    private String street;
+    private String zipcode;
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        AddressClone clone = (AddressClone) super.clone();
+        return clone;
+    }
+
+    public AddressClone(String city) {
+        this.city = city;
+    }
+
+}
+```
 
 ### 불변 객체
 
