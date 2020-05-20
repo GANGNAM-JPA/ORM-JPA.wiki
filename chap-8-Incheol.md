@@ -41,7 +41,7 @@ Member member = em.getReference(Member.class, "member1");
 
 프록시 객체는 실제 객체에 대한 `참조(target)`를 보관한다. 그리고 프록시 객체의 메소드를 호출하면 프록시 객체는 실제 객체의 메소드를 호출한다. 이를 프록시 `객체 초기화`라 한다
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/35dda45a-56c8-41ea-8542-710d926b3f07/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/35dda45a-56c8-41ea-8542-710d926b3f07/Untitled.png)
+![8-1](https://user-images.githubusercontent.com/2491418/82450079-3117fd00-9ae7-11ea-9809-6be789559267.png)
 
 ## 프록시의 특징
 
