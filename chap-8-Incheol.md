@@ -64,7 +64,7 @@ team.getId(); // 초기화되지 않음
 
 ```java
 boolean isLoad = em.getEntityManagerFactory()
-										.getPersistenceUnitUtil().isLoaded(entity);
+										emf.getPersistenceUnitUtil().isLoaded(entity);
 //또는 boolean isLoad = emf.getPersistenceUnitUtil().isLoaded(entity);
 
 System.out.println("isLoad = " + isLoad); // 초기화 여부 확인
