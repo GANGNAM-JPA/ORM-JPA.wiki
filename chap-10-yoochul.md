@@ -440,24 +440,24 @@ SELECT m.team FROM Member m
 ###  상태 필드 경로탐색 
 ```SQL
 JPQL - 상태 필드 경로
-select m.username, m.age from Member m
+SELECT m.username, m.age FROM Member m
 SQL - 상태 필드 경로
-select m.name, m.age from Member m
+SELECT m.name, m.age FROM Member m
 ```
 ###  단일 값 연관 경로 
 ```sql
 JPQL - 단일 값 연관 경로
-select o.member from Order o -- order:member N:1
+SELECT o.member FROM Order o -- order:member N:1
 SQL - 단일 값 연관 경로
-select m.*
-from Orders o inner join Member m on o.member_id=m.id 
+SELECT m.*
+FROM Orders o INNER JOIN Member m on o.member_id=m.id 
 ```
 단일 값 연관 경로 실습 - 354p UML 참고
 - `주문` 중에서 `상품명`이 'productA'고 `배송지`가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
-select o.member.team
-from Order o
-where o.product.name = * productA * and o.address.city = * JINJU'
+SELECT o.member.team
+FROM Order o
+WHERE o.product.name = 'productA' and o.address.city = 'JINJU'
 ```
 - 문제 - 위에는 명시적일까? 묵시적걸까?
   - o.member.tea와 같이 경로탐색을 사용했기에 묵시적이다.
@@ -466,30 +466,30 @@ where o.product.name = * productA * and o.address.city = * JINJU'
 
 실행된 SQL
 ```sql
-select t.*
-from Orders o
-inner join Member m on o.member_id=m.id
-inner join Team t on m.team_id=t.id
-inner join Product p on o.product_id=p.id
-where p.name='productA' and o.city='JINJU'
+SELECT t.*
+FROM Orders o
+INNER JOIN Member m ON o.member_id=m.id
+INNER JOIN Team t ON m.team_id=t.id
+INNER JOIN Product p ON o.product_id=p.id
+WHERE p.name='productA' AND o.city='JINJU'
 ```
 
 ### 컬렉션 값 연관 경로 탐색
 - 컬렉션 값에서 경로 탐색을 시도하는 실수를 많이 한다.
 ```sql
-select t.members from Team t //성공
-select t.members.username from Team t //실패
+SELECT t.members FROM Team t //성공
+SELECT t.members.username FROM Team t //실패
 ```
 - t.members 처럼 컬렉션까지는 경로 탐색이 가능하나 username처럼 컬렉션에서 경로 탐색을 시작하는 것은 허락하지 않는다.
 - username을 얻기 위해선 아래 같이 
 ```sql 
 //별칭을 얻은 뒤 부터 탐색 다시 가능 
-select m.username from Team t join t.members m
+SELECT  m.username FROM Team t JOIN t.members m
 ```
 - size라는 특별한 기능을 사용 가능 
 ```sql
 이런 기능이 있다
-select t.members.size from Team t
+SELECT t.members.size FROM Team t
 ```
 ### 묵시적 조인 시 주의사항
 경로 탐색을 사용하면 묵시적 조인이 발생해서 SQL에서 내부 조인이 일어난다.
@@ -506,17 +506,17 @@ select t.members.size from Team t
 - SELECT, FROM 절에서는 사용 X
 ```sql
 나이가 평균보다 많은 회원 찾는 쿼리 
-select m from Member m
-where m.age > (select avg(m2.age) from Member m2)
+SELECT m FROM Member m
+WHERE m.age > (SELECT avg(m2.age) FROM Member m2)
 ```
 한 건이라도 주문한 고객을 찾는 쿼리 
 ```sql
-select m from Member m
-where (select count(o) from Order o where m = o.member) > 0
+SELECT m FROM Member m
+WHERE (SELECT FROM (o) from Order o WHERE m = o.member) > 0
 
 -- size 기능 활용하면 위와 동일한 결과
-select m from Member m
-where m.orders.size > 0
+SELECT m FROM Member m
+WHERE m.orders.size > 0
 ```
 - 서브 쿼리 함수
   - [NOT] EXISTS (subquery)
@@ -526,29 +526,29 @@ where m.orders.size > 0
 문제 - 팀A 소속인 회원 
 요구 - 서브쿼리 사용하고 EXISTS 사용
 ```sql
-select m from Member m
-where exists (select t from m.team t where t.name = '팀A*)
+SELECT m FROM Member m
+WHERE EXISTS (SELECT t FROM  m.team t WHERE t.name = '팀A*)
 ```
 
 문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들
 요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
-select o from Order o
-where o.orderAmount > ALL (select p.stockAmount from Product p)
+SELECT o FROM Order o
+WHERE o.orderAmount > ALL (SELECT p.stockAmount FROM Product p)
 ```
 
 문제 - 어떤 팀이든 팀에 소속된 회원
 요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
-select m from Member m
-where m.team = ANY (select t from Team t)
+SELECT m FROM Member m
+WHERE m.team = ANY (SELECT t FROM Team t)
 ```
 
 문제 - 20세 이상을 보유한 팀
 요구 - 서브쿼리 사용하고 IN 사용
 ```sql
-select t from Team t
-where t IN (select t2 From Team t2 JOIN t2.members m2 where m2.age >= 20)
+SELECT t FROM Team t
+WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
 ```
 
 ## 10.2.10 조건식 - JPQL 
@@ -556,7 +556,7 @@ where t IN (select t2 From Team t2 JOIN t2.members m2 where m2.age >= 20)
 
 문제 - WHERE절의 like 조건에서 '회원%'는 회원1, 회원ABC같은 것을 찾아낸다. 그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
 ```sql
-where m.username like '회원\%' ESCAPE '\'
+WHERE m.username LIKE '회원\%' ESCAPE '\'
 ```
 ### 컬렉션식
 - 컬렉션 식은 컬렉션에만 사용하는 특별한 기능이다.
@@ -564,31 +564,31 @@ where m.username like '회원\%' ESCAPE '\'
 ```SQL
 // JPQL 
 // empty는 빈컬렉션 비교식 
-select m from Member m
-where m.orders is not empty
+SELECT m FROM Member m
+WHERE m.orders IS NOT EMPTY
 
 // 실행된 SQL 
-select m.* from Member m
-where
+SELECT m.* FROM Member m
+WHERE 
    exists (
-      select o.id
-      from Orders o
-      where m.id=o.member_id
+      SELECT o.id
+      FROM Orders o
+      WHERE m.id=o.member_id
    )
 ```
 
 아래는 가능할까?
 ```SQL
-select m from Member m
-where m.orders is NULL
+SELECT m FROM Member m
+WHERE m.orders IS NULL
 ```
 - IS NULL은 컬렉션 식이 아니다.
 
 #### 컬렉션 멤버식
 매개변수로 받은 멤버가 속한 팀을 컬렉션의 멤버식을 이용해 찾아보자.
 ```SQL
-select t from Team t
-where :memberParam member of t.members
+SELECT t FROM Team t
+WHERE :memberParam member of t.members
 ```
 
 #### 스칼라식
@@ -606,8 +606,8 @@ LOCATE('DE', 'ABCDEFG') = 답은?
 
 하이버네이트에서는 아래 기능 지원
 ```SQL
-select year(CURRENT_TIMESTAMP), month(CURRENT_TIMESTAMP), day(CURRENT_TIMESTAMP)
-from Member
+SELECT year(CURRENT_TIMESTAMP), month(CURRENT_TIMESTAMP), day(CURRENT_TIMESTAMP)
+FROM Member
 ```
 
 #### CASE 식
@@ -615,30 +615,30 @@ from Member
 ```SQL
 멤버의 나이가 10세 이하면 '학생요금' 60세 이상이면 '경로요금'
 1. 기본 CASE
-select
-   case when m.age <= 10 then '학생요금'
-        when m.age >= 60 then '경로요금'
-        else '일반요금'
-   end
-from Member m
+SELECT 
+   CASE WHEN m.age <= 10 THEN '학생요금'
+        WHEN m.age >= 60 THEN '경로요금'
+        ELSE '일반요금'
+   END
+FROM Member m
 
 팀A일 경우 인센티브 110, 팀B일 경우 120, 이외에는 105
 2. 심플 CASE
-select
-   case t.name
-      when '팀A' then '인센티브110%'
-      when '팀B' then '인센티브 120%'
-      else '인센티브 105%'
-   end
-from Team t
+SELECT 
+   CASE t.name
+      WHEN '팀A' THEN '인센티브110%'
+      WHEN  '팀B' THEN '인센티브 120%'
+      ELSE '인센티브 105%'
+   END
+FROM Team t
 
 멤버의 이름값이 NULL이면 '이름 없는 회원'을 반환 
 3. COALEASCE
-select coalesce (m.username, '이름 없는 회원') from Member m
+SELECT COALESCE(m.username, '이름 없는 회원') FROM Member m
 
 관리자면 NULL을 반환하고 나머지는 본인의 이름 반환 
 4. NULLIF
-select NULLIF(m.username, '관리자') from Member m
+SELECT NULLIF(m.username, '관리자') FROM Member m
 ```
 
 ## 10.2.11 다형성쿼리 - JPQL 
