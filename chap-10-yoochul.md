@@ -18,7 +18,7 @@
 1. JPQL
   + 엔티티 객체를 조회하는 객체지향 쿼리
   + JPQL은 SQL을 추상화해서 특정 데이터베이스에 의존 X
-  + 엔티티 직접 조회，묵시적 조인，다형성 지원으로 SQL보다 코드가 간결
+  + 엔티티 직접 조회, 묵시적 조인, 다형성 지원으로 SQL보다 코드가 간결
 2. Criteria
   + JPA을 생성하는 빌더 클래스
   + 프로그래밍 코드로 JPQL을 작성
@@ -31,7 +31,7 @@
   + 어노테이션 프로세서를 사용해서 쿼리 전용 클래스를 만들어 한다.
 4. Native SQL
   + JPQL이 지원하지 않는 기능도 있다. 이때는 네이티브 SQL을 사용
-5. JDBC 직접 사용，SQL 매퍼 프레임워크(마이바티스) 사용
+5. JDBC 직접 사용, SQL 매퍼 프레임워크(마이바티스) 사용
   + 언제쓰는가? 궁금...
   + 강제로 플러시 필요(이유-JPA 우회에서 쿼리)하다. 안그럼
 
@@ -126,15 +126,13 @@ for (Object o : resultList) {
 // 이름 기준파라미터
 String usernameParam = "Userl";
 TypedQuery<Member> query =
-em.createQuery("SELECT m FROM Member m where m.username = :username",
-Member.class);
+em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class);
 query.setParameter("username", usernameParam);
 List<Member> resultList = query.getResultList();
 
 // 위치 기준파라미터
 List<Member> members =
-em.createQuery("SELECT m FROM Member m where m.username = :username",
-Member.class)
+em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class)
 .setParameter("username", usernameParam)
 .getResultList();
 ```
@@ -161,8 +159,7 @@ SELECT m.team FROM Member m //팀
 String query = "SELECT a FROM Address a”;
 
 String query = "SELECT o.address FROM Order o";
-List<Address> addresses = em.createQuery(query, Address.class)
-.getResultList();
+List<Address> addresses = em.createQuery(query, Address.class).getResultList();
 
 ```
 #### 스칼라 
@@ -186,18 +183,19 @@ List<Object[]> resultList =
 em.createQuery("SELECT m.username, m.age FROM Member m")
 .getResultList();
 for (Object[] row : resultList) {
-String username = (String) row[0];
-Integer age = (Integer) row[1];
+   String username = (String) row[0];
+   Integer age = (Integer) row[1];
 }
 
 // 2 
 List<Object[]> resultList =
-em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
-.getResultList ();
+   em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
+   .getResultList ();
 for (Object[] row : resultList) {
-Member member = (Member) row[0]; //엔티티
-Product product = (Product) row [ 1 ]; //엔티티
-int orderAmount = (Integer) row [2]; //스칼라
+   Member member = (Member) row[0]; //엔티티
+   Product product = (Product) row [ 1 ]; //엔티티
+   int orderAmount = (Integer) row [2]; //스칼라
+}
 ```
 - 이때도 조회한 엔티티는 영속성 컨텍스트에서 관리
 
@@ -210,15 +208,14 @@ em.createQuery("SELECT m.username, m.age FROM Member m").getResultList();
 //객체 변환 작업
 List<UserDTO> userDTOs = new ArrayList<UserDTO>();
 for (Object[] row : resultList) {
-UserDTO userDTO = new UserDTO((String)row[0], (Integer)row[l]);
-userDTOs.add(userDTO);
+   UserDTO userDTO = new UserDTO((String)row[0], (Integer)row[l]);
+   userDTOs.add(userDTO);
 }
 return userDTOs;
 
 // 사용후
 TypedQuery<UserDTO> query =
-em.createQuery("SELECT new jpabook.jpql.UserDTO(m.username, m.age)
-FROM Member m”, UserDTO.class);
+em.createQuery("SELECT new jpabook.jpql.UserDTO(m.username, m.age) FROM Member m”, UserDTO.class);
 List<UserDTO> resultList = query.getResultL丄st();
 
 ```
@@ -230,13 +227,15 @@ List<UserDTO> resultList = query.getResultL丄st();
 
 ```java
 public class UserDTO {
-private String username;
-private int age;
-public UserDTO(String username, int age) {
-this.username = username;
-this.age = age;
-}
-//...
+
+   private String username;
+   private int age;
+
+   public UserDTO(String username, int age) {
+      this.username = username;
+      this.age = age;
+   }
+   //...
 }
 
 ```
@@ -247,29 +246,29 @@ this.age = age;
 ```sql
 //MySQL
 SELECT
-M.ID AS ID,
-M.AGE AS AGE,
-M.TEAM_ID AS TEAM_ID,
-M.NAME AS NAME
+   M.ID AS ID,
+   M.AGE AS AGE,
+   M.TEAM_ID AS TEAM_ID,
+   M.NAME AS NAME
 FROM
-MEMBER M
+   MEMBER M
 ORDER BY
-M.NAME DESC LIMIT ?, ?
+   M.NAME DESC LIMIT ?, ?
 
 //오라클
 SELECT *
 FROM
 ( SELECT ROW_.*, ROWNUM ROWNUM_
-FROM
-( SELECT 
-M.ID AS ID,
-M.AGE AS AGE,
-M.TEAM_ID AS TEAM_ID,
-M.NAME AS NAME
-FROM MEMBER M
-ORDER BY M.NAME
-) ROW_
-WHERE ROWNUM <= ?
+   FROM
+   ( SELECT 
+         M.ID AS ID,
+         M.AGE AS AGE,
+         M.TEAM_ID AS TEAM_ID,
+         M.NAME AS NAME
+     FROM MEMBER M
+     ORDER BY M.NAME
+   ) ROW_
+   WHERE ROWNUM <= ?
 )
 WHERE ROWNUM_ > ?
 ```
@@ -278,11 +277,10 @@ WHERE ROWNUM_ > ?
 #### 페이징 API 코드 (멤버 조회해서 11~30번째 가져오기)
 ```java
 TypedQuery<Member> query =
-em.createQuery（"SELECT m FROM Member m ORDER BY m.username DESC”,
-Member.class）;
-query.setFirstResult（10）; //시작위치
-query.setMaxResults（20）; // 데이터수
-query.getResultList（） ;
+   em.createQuery("SELECT m FROM Member m ORDER BY m.username DESC", Member.class);
+   query.setFirstResult(10); //시작위치
+   query.setMaxResults(20); // 데이터수
+   query.getResultList();
 ```
 - 페이징 SQL 더 최적화하려면 Native SQL 사용
 
@@ -290,11 +288,11 @@ query.getResultList（） ;
 #### 집합함수 사용
 ```SQL
 select
-COUNT (m) , //회원수
-SUM(m.age), //나이합
-AVG(m.age), //의롸01
-MAX (m.age), //최대 나이
-MIN (m. age) //최소 나이
+   COUNT (m) , //회원수
+   SUM(m.age), //나이합
+   AVG(m.age), //의롸01
+   MAX (m.age), //최대 나이
+   MIN (m. age) //최소 나이
 from Member m
 ```
 
@@ -313,16 +311,15 @@ from Member m
 #### GROUP BY, HAVING
 - 팀 이름을 기준으로 그룹별로 묶어서 통계
 ```sql
-select t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age),
-MIN(m.age)
+select t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
 from Member m LEFT JOIN m.team t
 GROUP BY t.name
 ```
 - 그룹별 통계 데이터 중에서 평균나이가 10살 이상인 그룹을 조회
 ```sql
-s e l e c t t. n a m e , C O U N T ( m . a g e ), S U M ( m . a g e ), A V G ( m . a g e ), M A X( m . a g e ),
-MIN(m.age)
-from Member m LEFT JOIN m.team t
+select t.name, COUNT( m.age ), SUM( m.age ), AVG( m.age ), MAX( m.age ), MIN(m.age)
+from 
+   Member m LEFT JOIN m.team t
 GROUP BY t.name
 HAVING AVG(m.age) >= 10
 ```
@@ -333,7 +330,8 @@ HAVING AVG(m.age) >= 10
 - 결과를 정렬
 ```sql
 select t.name, COUNT(m.age) as ent
-from Member m LEFT JOIN m.team t
+from 
+   Member m LEFT JOIN m.team t
 GROUP BY t.name
 ORDER BY ent
 ```
@@ -352,11 +350,11 @@ select count(m) from Member m, Team t where m.username = t.name
 ```
 ```java
 String teamName = "팀A";
-String query = "여기 원하는 조인 쿼리를 넣는다."
-+ "WHERE t.name = :teamName";
+String query = "여기 원하는 조인 쿼리를 넣는다." 
+                     + "WHERE t.name = :teamName";
 List<Member> members = em.createQuery(query, Member.class)
-.setParameter("teamName", teamName)
-.getResultList();
+                        .setParameter("teamName", teamName)
+                        .getResultList();
 
 ```
 - JPA 2.1 부터 조인시 ON 절 지원.
