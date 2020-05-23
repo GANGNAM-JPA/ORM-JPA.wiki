@@ -514,7 +514,7 @@ where m.age > (select avg(m2.age) from Member m2)
 select m from Member m
 where (select count(o) from Order o where m = o.member) > 0
 
-// size 기능 활용하면 위와 동일한 결과
+-- size 기능 활용하면 위와 동일한 결과
 select m from Member m
 where m.orders.size > 0
 ```
@@ -524,36 +524,122 @@ where m.orders.size > 0
   - [NOT] IN (subquery)
 
 문제 - 팀A 소속인 회원 
-요구 - EXISTS 사용
+요구 - 서브쿼리 사용하고 EXISTS 사용
 ```sql
 select m from Member m
 where exists (select t from m.team t where t.name = '팀A*)
 ```
 
 문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들
-요구 - ALL, ANY, SOME 중 하나 사용
+요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 select o from Order o
 where o.orderAmount > ALL (select p.stockAmount from Product p)
 ```
 
 문제 - 어떤 팀이든 팀에 소속된 회원
-요구 - ALL, ANY, SOME 중 하나 사용
+요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 select m from Member m
 where m.team = ANY (select t from Team t)
 ```
 
 문제 - 20세 이상을 보유한 팀
-요구 - IN 사용
+요구 - 서브쿼리 사용하고 IN 사용
 ```sql
 select t from Team t
 where t IN (select t2 From Team t2 JOIN t2.members m2 where m2.age >= 20)
 ```
 
 ## 10.2.10 조건식 - JPQL 
+너무이론이라 책참고하기.
 
+문제 - WHERE절의 like 조건에서 '회원%'는 회원1, 회원ABC같은 것을 찾아낸다. 그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
+```sql
+where m.username like '회원\%' ESCAPE '\'
+```
+### 컬렉션식
+- 컬렉션 식은 컬렉션에만 사용하는 특별한 기능이다.
+문제 - 주문이 하나라도 있는 회원 조회 
+```SQL
+// JPQL 
+// empty는 빈컬렉션 비교식 
+select m from Member m
+where m.orders is not empty
 
+// 실행된 SQL 
+select m.* from Member m
+where
+   exists (
+      select o.id
+      from Orders o
+      where m.id=o.member_id
+   )
+```
+
+아래는 가능할까?
+```SQL
+select m from Member m
+where m.orders is NULL
+```
+- IS NULL은 컬렉션 식이 아니다.
+
+#### 컬렉션 멤버식
+매개변수로 받은 멤버가 속한 팀을 컬렉션의 멤버식을 이용해 찾아보자.
+```SQL
+select t from Team t
+where :memberParam member of t.members
+```
+
+#### 스칼라식
+
+- 문자함수: CONCAT, LOWER, UPPER, LENGTH, SUBSTRING, TRIM, LOCATE
+아래의 값은 어떻게 나올까?
+```SQL
+SUBSTRING('ABCDEF', 2,3) = 답은?
+TRIM(' ABC ')  = 답은?
+LOCATE('DE', 'ABCDEFG') = 답은?
+```
+
+- 수학함수: ABC,SQRT, MOD, SIZE, INDEX
+- 날짜함수: CURRENT_DATE, CURRENT_TIME, CURRENT_TIMESTAMP
+
+하이버네이트에서는 아래 기능 지원
+```SQL
+select year(CURRENT_TIMESTAMP), month(CURRENT_TIMESTAMP), day(CURRENT_TIMESTAMP)
+from Member
+```
+
+#### CASE 식
+
+```SQL
+멤버의 나이가 10세 이하면 '학생요금' 60세 이상이면 '경로요금'
+1. 기본 CASE
+select
+   case when m.age <= 10 then '학생요금'
+        when m.age >= 60 then '경로요금'
+        else '일반요금'
+   end
+from Member m
+
+팀A일 경우 인센티브 110, 팀B일 경우 120, 이외에는 105
+2. 심플 CASE
+select
+   case t.name
+      when '팀A' then '인센티브110%'
+      when '팀B' then '인센티브 120%'
+      else '인센티브 105%'
+   end
+from Team t
+
+멤버의 이름값이 NULL이면 '이름 없는 회원'을 반환 
+3. COALEASCE
+select coalesce (m.username, '이름 없는 회원') from Member m
+
+관리자면 NULL을 반환하고 나머지는 본인의 이름 반환 
+4. NULLIF
+select NULLIF(m.username, '관리자') from Member m
+```
 
 ## 10.2.11 다형성쿼리 - JPQL 
 ## 10.2.12 사용자 정의 함수 호출(JPA 2.1) - JPQL 
