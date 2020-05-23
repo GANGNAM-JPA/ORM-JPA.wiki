@@ -94,8 +94,7 @@ SELECT username FROM Member m; -- X
 
 #### TypeQuery 예제
 ```java
-TypedQuery<Meniber> query =
-      em.createQuery ("SELECT m FROM Member m" , Member.class) ;
+TypedQuery<Meniber> query = em.createQuery ("SELECT m FROM Member m" , Member.class) ;
 List<Member> resultList = query.getResultList();
 for (Member member : resultList) {
    System.out.printin("member = ” + member);
@@ -124,17 +123,17 @@ for (Object o : resultList) {
 
 ```java
 // 이름 기준파라미터
-String usernameParam = "Userl";
+String usernameParam = "User1";
 TypedQuery<Member> query =
-em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class);
+      em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class);
 query.setParameter("username", usernameParam);
 List<Member> resultList = query.getResultList();
 
 // 위치 기준파라미터
 List<Member> members =
-em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class)
-.setParameter("username", usernameParam)
-.getResultList();
+   em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class)
+   .setParameter("username", usernameParam)
+   .getResultList();
 ```
 - 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확
 - SQL 인젝션 공격 대응책
@@ -156,7 +155,7 @@ SELECT m.team FROM Member m //팀
 - 영속성 컨텍스트에서 관리 X
 - 조회의 시작점이 될 수 없다는 제약
 ```java
-String query = "SELECT a FROM Address a”;
+String query = "SELECT a FROM Address a";
 
 String query = "SELECT o.address FROM Order o";
 List<Address> addresses = em.createQuery(query, Address.class).getResultList();
@@ -166,22 +165,19 @@ List<Address> addresses = em.createQuery(query, Address.class).getResultList();
 - 숫자，문자，날짜와 같은 기본 데이터 타입
 ```java
 // 1
-List<String> usernames =
-em.createQuery("SELECT username FROM Member m", String.class)
-.getResultList();
+List<String> usernames = em.createQuery("SELECT username FROM Member m", String.class)
+                           .getResultList();
 
 // 2 통계쿼리
-Double orderAmountAvg =
-em.createQuery("SELECT AVG(o.orderAmount) FROM Order o”, Double.class)
-.getSingleResult();
+Double orderAmountAvg = em.createQuery("SELECT AVG(o.orderAmount) FROM Order o", Double.class)
+                        .getSingleResult();
 ```
 
 #### 여러값 조회
 ```java
 // 1 
-List<Object[]> resultList =
-em.createQuery("SELECT m.username, m.age FROM Member m")
-.getResultList();
+List<Object[]> resultList = em.createQuery("SELECT m.username, m.age FROM Member m")
+                              .getResultList();
 for (Object[] row : resultList) {
    String username = (String) row[0];
    Integer age = (Integer) row[1];
@@ -189,8 +185,8 @@ for (Object[] row : resultList) {
 
 // 2 
 List<Object[]> resultList =
-   em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
-   .getResultList ();
+      em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
+      .getResultList ();
 for (Object[] row : resultList) {
    Member member = (Member) row[0]; //엔티티
    Product product = (Product) row [ 1 ]; //엔티티
@@ -203,8 +199,8 @@ for (Object[] row : resultList) {
 - 실제 개발시 Object[] 직접 사용 X, UserDTO 처럼 의미 있는 객체로 변환해서 사용
 ```java
 //사용전 
-List<Object[]> resultList =
-em.createQuery("SELECT m.username, m.age FROM Member m").getResultList();
+List<Object[]> resultList = em.createQuery("SELECT m.username, m.age FROM Member m")
+                           .getResultList();
 //객체 변환 작업
 List<UserDTO> userDTOs = new ArrayList<UserDTO>();
 for (Object[] row : resultList) {
@@ -215,8 +211,10 @@ return userDTOs;
 
 // 사용후
 TypedQuery<UserDTO> query =
-em.createQuery("SELECT new jpabook.jpql.UserDTO(m.username, m.age) FROM Member m”, UserDTO.class);
-List<UserDTO> resultList = query.getResultL丄st();
+         em.createQuery(
+            "SELECT new jpabook.jpql.UserDTO(m.username, m.age) FROM Member m"
+         , UserDTO.class);
+List<UserDTO> resultList = query.getResultList();
 
 ```
 - TypeQuery 사용할 수 있어서 지루한 객체 변환 작업을 줄일 수 있다.
@@ -278,9 +276,9 @@ WHERE ROWNUM_ > ?
 ```java
 TypedQuery<Member> query =
    em.createQuery("SELECT m FROM Member m ORDER BY m.username DESC", Member.class);
-   query.setFirstResult(10); //시작위치
-   query.setMaxResults(20); // 데이터수
-   query.getResultList();
+query.setFirstResult(10); //시작위치
+query.setMaxResults(20); // 데이터수
+query.getResultList();
 ```
 - 페이징 SQL 더 최적화하려면 Native SQL 사용
 
@@ -311,14 +309,14 @@ from Member m
 #### GROUP BY, HAVING
 - 팀 이름을 기준으로 그룹별로 묶어서 통계
 ```sql
-select t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
-from Member m LEFT JOIN m.team t
+SELECT t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
+FROM Member m LEFT JOIN m.team t
 GROUP BY t.name
 ```
 - 그룹별 통계 데이터 중에서 평균나이가 10살 이상인 그룹을 조회
 ```sql
-select t.name, COUNT( m.age ), SUM( m.age ), AVG( m.age ), MAX( m.age ), MIN(m.age)
-from 
+SELECT t.name, COUNT( m.age ), SUM( m.age ), AVG( m.age ), MAX( m.age ), MIN(m.age)
+FROM 
    Member m LEFT JOIN m.team t
 GROUP BY t.name
 HAVING AVG(m.age) >= 10
@@ -329,8 +327,8 @@ HAVING AVG(m.age) >= 10
 #### ORDER BY
 - 결과를 정렬
 ```sql
-select t.name, COUNT(m.age) as ent
-from 
+SELECT t.name, COUNT(m.age) as ent
+FROM 
    Member m LEFT JOIN m.team t
 GROUP BY t.name
 ORDER BY ent
@@ -340,13 +338,13 @@ ORDER BY ent
 ## 10.2.6 JPQL 조인 - JPQL 
 ```sql
 1. 내부조인 
-SELECT m FRCM Member m INNER JOIN m. team t where t.name = :teamName
+SELECT m FRCM Member m INNER JOIN m. team t WHERE t.name = :teamName
 2. 외부조인
 SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
 3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
 SELECT t, m FROM Team t LEFT JOIN t.members m --일대다
 4. 세타조인  
-select count(m) from Member m, Team t where m.username = t.name
+SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 ```
 ```java
 String teamName = "팀A";
@@ -359,7 +357,7 @@ List<Member> members = em.createQuery(query, Member.class)
 ```
 - JPA 2.1 부터 조인시 ON 절 지원.
 ```sql
-select m,t from Member m left join m.team t on t.name = 'A'
+SELECT m,t FROM Member m LEFT JOIN m.team t ON t.name = 'A'
 ```
 
 
@@ -370,7 +368,7 @@ select m,t from Member m left join m.team t on t.name = 'A'
 #### 엔티티 페치 조인
 ```sql
 //회원 엔티티를 조회하면서 연관된 팀 엔티티도 함께 조회
-select m from Member m join fetch m.team
+SELECT m FROM Member m JOIN FETCH m.team
 ```
 
 아래 설명할 정도로 책이 깔끔하지안은거 가타
