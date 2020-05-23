@@ -386,13 +386,55 @@ Q. distinct는 컬렉션 패치조인하고 꼭 가이 써야 하는가?
   - 컬렉션을 페치 조인하면 페이징 API（setFirstResult, setMaxResults）를 사용할 수 없다. 컬렉션(일대다)이 아닌 단일 값 연관 필드（일대일，다대일）들은 페치 조인을 사용해도 페이징 API를 사용할 수 있다.
 
 #### 페치조인 정리
-- 페치 조인은 실무에서 자주 사용
+- 페치 조인은 실무에서 자주 사용 
 - 객체 그래프를 유지할 때 사용하면 효과적?
 - 여러 테이블을 조인해서 엔티티가 가진 모양이 아닌 전혀 다른 결과를 내야 하다면 억지로 페치 조인을 사용하기보다는 여러 테이블에서 필요한 필드들만 조회해서 DTO로 반환하는 것이 더 효과적일 수 있다.
-
+★★★★★★★★★★★★★★★★★★
 ## 10.2.8 경로표현식 - JPQL 
+- 경로 표현식이라는 것은 .（점）을 찍어 객체 그래프를 탐색하는 것
+- m.username, m.team, m.orders, t.name이 경로 표현식
+```SQL
+select m.username
+from Member m
+join m.team t
+join m.orders o
+where t.name = *팀A'
+```
+- 상태필드
+  - 단순히 값을 저장하는 필드
+- 연관필드
+  - 객체 사이의 연관관계를 맺기 위해 사용하는 필드
+
+```JAVA
+@Entity
+public class Member {
+
+   @Id @GeneratedValue
+   private Long id; 
+
+   @Colunm (name = "name")
+   private String username; //상태 필드
+   private Integer age; //상태 필드
+
+   @ManyToOne(..)
+   private Team team; //연관 필드 (단일 값 연관 필드)
+   @OneToMany(..)
+   private List<Order> orders; //연관 필드 (컬렉션 값 연관 필드)
+   //...
+}
+```
+
+
+
+
 ## 10.2.9 서브 쿼리 - JPQL 
+
+
+
 ## 10.2.10 조건식 - JPQL 
+
+
+
 ## 10.2.11 다형성쿼리 - JPQL 
 ## 10.2.12 사용자 정의 함수 호출(JPA 2.1) - JPQL 
 ## 10.2.13 기타정리 - JPQL 
