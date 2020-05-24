@@ -646,7 +646,7 @@ JPQL로 부모 엔티티를 조회하면 그 자식 엔티티도 함께 조회�
 ```JAVA
 @Entity
 @InherItance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = nDTYPE")
+@DiscriminatorColumn(name = "DTYPE")
 public abstract class Item {...}
 
 @Entity
@@ -659,8 +659,7 @@ public class Book extends Item {
 ```
 
 ```java
-List resultList =
-em.createQuery("select i from Item i").getResultList();
+List resultList = em.createQuery("select i from Item i").getResultList();
 ```
 위 실행시 두가지 전략(단일테이블, 조인)을 사용할때 SQL이 다음과 같이 나온다.
 
@@ -676,19 +675,19 @@ SELECT
    m.actor, m.director
 FROM 
    Item i
-left outer join
-   Book b on i.ITEM_ID=b.ITEM_ID
-left outer join
-   Album a on i.ITEM_ID=a.ITEM_ID
-left outer join
-   Movie m on i.ITEM_ID=m.ITEM_ID
+LEFT OUTER JOIN 
+   Book b ON i.ITEM_ID=b.ITEM_ID
+LEFT OUTER JOIN 
+   Album a ON i.ITEM_ID=a.ITEM_ID
+LEFT OUTER JOIN 
+   Movie m ON i.ITEM_ID=m.ITEM_ID
 ```
 
 `TYPE` - 조회 대상을 특정 자식 타입으로 한정할 때 사용
 예, Item 중에 Book, Movie를 조회하라.
 ```SQL
 // JPQL
-select i from Item i
+SELECT i from Item i
 where type(i) IN (Book, Movie)
 
 // SQL
@@ -700,20 +699,18 @@ TREAT - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 �
 부모 타입인 Item을 자식 타입인 Book으로 다룬다. 따라서 author 필드에 접근할 수 있다.
 ```
 //JPQL
-select i from Item i where treat(i as Book).author = 'kim'
+SELECT i FROM Item i WHERE TREAT(i as Book).author = 'kim'
 
 //SQL
-select i.* from Item i
-where
-i.DTYPE='B'
-and i.author='kim'
+SELECT i.* FROM Item i
+where i.DTYPE='B' AND i.author='kim'
 ```
 
 ## 10.2.12 사용자 정의 함수 호출(JPA 2.1) - JPQL 
 문법:
 - function_invocation::= FUNCTION(function_name {, function_arg}*)
 예
-- select function('group_concat', i.name) from Item i
+- SELECT function('group_concat', i.name) FROM Item i
 // 인터넷 더 찾아보자
 
 - 하이버네이트의 경우 - 아래같이 방언 클래스를 상속해서 구현하고 사용할 데이터베이스 함수를 미리 등록해야 한다.
@@ -730,7 +727,7 @@ public class MyH2Dialect extends H2Dialect {
 <property name="hibernate.dialect" value=”hello.MyH2Dialect" />
 
 // 이렇게 사용 
-select group_concat(i.name) from Item i
+SELECT group_concat(i.name) FROM Item i
 ```
 
 ## 10.2.13 기타정리 - JPQL 
@@ -769,40 +766,40 @@ JPA 표준 명세는 Null(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음
 ### 기본키값
 JPQL에서 엔티티 객체를 직접 사용하면 SQL에서는 해당 엔티티의 기본 키값을 사용한다
 ```SQL
-select count (m. id) from Member m //엔티티의 아이디를 사용
-select count (m) from Member m //엔티티를 직접 사용
+SELECT count (m. id) FROM Member m //엔티티의 아이디를 사용
+SELECT count (m) FROM  Member m //엔티티를 직접 사용
 
 // 위 둘다 같은 쿼리 
-select count(m.id) as ent from Member m
+SELECT count(m.id) as ent FROM Member m
 ```
 엔티티를 파라미터로 직접 받는 코드(엔티티로 파라미터 줘도 ID로 조회)
 ```JAVA
-String qlString = "select m from Member m where m = :member";
+String qlString = "SELECT m FROM Member m WHERE m = :member";
 List resultList = em.createQuery(qlString)
                   .setParameter("member", member)
                   .getResultList();
 
 // 실행된 SQL 
-select m.* from Member m where m.id=?
+SELECT m.* FROM Member m WHERE m.id=?
 
 // qlString 쿼리를 ID로 조회해도 같다.
-"select m from Member m where m = :member";
+"SELECT m FROM Member m WHERE m = :member";
 ```   
 
 ### 외래키값
 ```JAVA
 // 외래 키 대신에 엔티티를 직접 사용
 Team team = em.find(Team.class, 1L); // 기본키 값이 1L인 팀 엔티티를 파라미터로 사용
-String qlString = "select m from Member m where m.team = :team";
+String qlString = "SELECT m FROM Member m WHERE m.team = :team";
 List resultList = em.createQuery(qlString)
                   .setParameter("team", team)
                   .getResultList();
 
 // 실행된 SQL
-select m.* from Member m where m. team_id=?
+SELECT m.* from Member m WHERE m. team_id=?
 
 // qlString 쿼리를 ID로 조회해도 같다.
-"select m from Member m where m.team.id = :teamld"
+"SELECT m FROM Member m WHERE m.team.id = :teamld"
 ```
 
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
@@ -819,7 +816,7 @@ JPQL 쿼리는 크게 동적 쿼리와 정적 쿼리로 나뉜다.
 @Entity
 @NamedQuery(
    name = "Member.findByUsername",
-   query= "select m from Member m where m.username = :username" )
+   query= "SELECT m FROM Member m WHERE m.username = :username" )
 public class Member {
    // ...
 }
@@ -829,10 +826,10 @@ public class Member {
 @NamedQueries({
    @NamedQuery(
       name = "Member.findByUsername",
-      query="select m from Member m where m.username = :username"),
+      query="SELECT m FROM  Member m WHERE m.username = :username"),
    @NamedQuery(
       name = "Member.count",
-      query= "select count(m) from Member m")
+      query= "SELECT count(m) FROM Member m")
    })
 public class Member {
    // ...
@@ -863,7 +860,7 @@ hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 �
 - Named 쿼리를 작성할 때, XML을 사용하는 것이 더 편리. 멀티라인을 자바에서 다루면은 아래처럼 상당히 귀찮기 때문이다.
 ```java
 // 자바 
-"select n +
+"SELECT n +
 "case t.name when '팀A' then '인센티브 110%' " +
 "when '팀B' then，'인센티브120%' " +
 "else '인센티브 105%' end " +
@@ -871,7 +868,7 @@ hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 �
 
 // 구루비 (비교대상)
 '''
-   select
+   SELECT 
    case t.name when *팀A' then '인센티브110%'
    when '팀묘' then '인센티브 120%'
    else '인센티브105%，end
@@ -887,14 +884,14 @@ hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 �
 
    <named-query name= "Member.findByUsername">
       <query><CDATA[
-         select m
-         from Member m
-         where m.username = :username
+         SELECT m
+         FROM Member m
+         WHERE  m.username = :username
       ]></query>
    </named-query>
 
    <named-query name="Member.count">
-      <query>select count(m) from Member m</query>
+      <query>SELECT count(m) FROM Member m</query>
    </named-query>
 
 </entity-mappings>
