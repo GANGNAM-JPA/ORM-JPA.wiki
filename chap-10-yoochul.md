@@ -397,11 +397,11 @@ Q. distinct는 컬렉션 패치조인하고 꼭 가이 써야 하는가?
 - 경로 표현식이라는 것은 .(점)을 찍어 객체 그래프를 탐색하는 것
 - m.username, m.team, m.orders, t.name이 경로 표현식
 ```SQL
-select m.username
-from Member m
-join m.team t
-join m.orders o
-where t.name = '팀A'
+SELECT m.username
+FROM Member m
+JOIN m.team t
+JOIN m.orders o
+WHERE t.name = '팀A'
 ```
 경로 표현식을 이해하려면 우선 다음 용어들을 알아야 한다. 
 - 상태필드: 단순히 값을 저장하는 필드
@@ -593,7 +593,7 @@ WHERE :memberParam member of t.members
 
 #### 스칼라식
 
-- 문자함수: CONCAT, LOWER, UPPER, LENGTH, SUBSTRING, TRIM, LOCATE
+- 문자함수: CONCAT, LOWER, UPPER, LENGTH, SUBSTRING, TRIM, LOCATE <br />
 아래의 값은 어떻게 나올까?
 ```SQL
 SUBSTRING('ABCDEF', 2,3) = 답은?
@@ -695,7 +695,7 @@ SELECT i FROM Item i
 WHERE i.DTYPE in ('B', 'M')
 ```
 
-TREAT - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다.
+`TREAT` - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다.
 부모 타입인 Item을 자식 타입인 Book으로 다룬다. 따라서 author 필드에 접근할 수 있다.
 ```SQL
 //JPQL
@@ -856,8 +856,8 @@ public @interface NamedQuery {
    QueryHint [ ] hints () default {}; //JPA 구현체에 쿼리 힌트를 줄 수 있다.
 }
 ```
-- lockMode : 쿼리 실행 시 락을 건다. 16.1절에서 자세히.
-- hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 캐시를 다룰 때 사용한다.
+- `lockMode`: 쿼리 실행 시 락을 건다. 16.1절에서 자세히.
+- `hints` : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 캐시를 다룰 때 사용한다.
 
 ### Named 쿼리를 XML에 정의
 - JPA에서 어노테이션으로 작성할 수 있는 것은 XML로도 작성
