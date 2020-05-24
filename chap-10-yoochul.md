@@ -523,29 +523,29 @@ WHERE m.orders.size > 0
   - {ALL | ANY | SOME} (subquery)
   - [NOT] IN (subquery)
 
-문제 - 팀A 소속인 회원 
-&nbsp;요구 - 서브쿼리 사용하고 EXISTS 사용
+문제 - 팀A 소속인 회원  <br/>
+요구 - 서브쿼리 사용하고 EXISTS 사용
 ```sql
 SELECT m FROM Member m
 WHERE EXISTS (SELECT t FROM  m.team t WHERE t.name = '팀A*)
 ```
 
-문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들
-&nbsp;요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
+문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들 <br/>
+요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 SELECT o FROM Order o
 WHERE o.orderAmount > ALL (SELECT p.stockAmount FROM Product p)
 ```
 
-문제 - 어떤 팀이든 팀에 소속된 회원
-&nbsp;요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
+문제 - 어떤 팀이든 팀에 소속된 회원 <br/>
+요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 SELECT m FROM Member m
 WHERE m.team = ANY (SELECT t FROM Team t)
 ```
 
-문제 - 20세 이상을 보유한 팀
-&nbsp;요구 - 서브쿼리 사용하고 IN 사용
+문제 - 20세 이상을 보유한 팀 <br/>
+요구 - 서브쿼리 사용하고 IN 사용
 ```sql
 SELECT t FROM Team t
 WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
