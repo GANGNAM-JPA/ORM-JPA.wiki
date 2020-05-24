@@ -24,4 +24,4 @@ Welcome to the ORM-JPA wiki!
 
 ## 6주차
 * [[chapter 9] 값 타입 @hyungjoon](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
-* [[chapter 10] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
+* [[chapter 10] 객체지향 쿼리 언어 @yoochul @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
