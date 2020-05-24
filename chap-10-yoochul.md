@@ -697,7 +697,7 @@ WHERE i.DTYPE in ('B', 'M')
 
 TREAT - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다.
 부모 타입인 Item을 자식 타입인 Book으로 다룬다. 따라서 author 필드에 접근할 수 있다.
-```
+```SQL
 //JPQL
 SELECT i FROM Item i WHERE TREAT(i as Book).author = 'kim'
 
@@ -741,21 +741,25 @@ SELECT group_concat(i.name) FROM Item i
 
 JPA 표준 명세는 Null(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음과 같이 정의
 나중에 자세히 알아보기 
-- AND
+
+**AND**
+
 ||T|F|U|
 |-|-|-|-|
 |T|T|F|U|
 |F|F|F|F|
 |U|||UFU|
 
-- OR 
+**OR **
+
 ||T|F|U|
 |-|-|-|-|
 |T|T|T|T|
 |F|T|F|U|
 |U|T|U|U|
 
-- NOT
+** NOT**
+
 |||
 |-|-|
 |T|F|
