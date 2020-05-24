@@ -744,23 +744,23 @@ JPA 표준 명세는 Null(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음
 
 **AND**
 
-||T|F|U|
+|AND|T|F|U|
 |-|-|-|-|
 |T|T|F|U|
 |F|F|F|F|
 |U|||UFU|
 
-**OR **
+**OR**
 
-||T|F|U|
+|OR|T|F|U|
 |-|-|-|-|
 |T|T|T|T|
 |F|T|F|U|
 |U|T|U|U|
 
-** NOT**
+**NOT**
 
-|||
+|NOT||
 |-|-|
 |T|F|
 |F|T|
@@ -839,7 +839,7 @@ public class Member {
    // ...
 }
 
-// 2. 사용시 
+// 3. 사용시 
 List<Member> resultList = em.createNamedQuery("Member.findByUsername", Member.class)
                         .setParameter("username", ”회원1")
                         .getResultList();
@@ -856,8 +856,8 @@ public @interface NamedQuery {
    QueryHint [ ] hints () default {}; //JPA 구현체에 쿼리 힌트를 줄 수 있다.
 }
 ```
-lockMode : 쿼리 실행 시 락을 건다. 16.1절에서 자세히.
-hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 캐시를 다룰 때 사용한다.
+- lockMode : 쿼리 실행 시 락을 건다. 16.1절에서 자세히.
+- hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 캐시를 다룰 때 사용한다.
 
 ### Named 쿼리를 XML에 정의
 - JPA에서 어노테이션으로 작성할 수 있는 것은 XML로도 작성
@@ -865,24 +865,23 @@ hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 �
 ```java
 // 자바 
 "SELECT n +
-"case t.name when '팀A' then '인센티브 110%' " +
-"when '팀B' then，'인센티브120%' " +
-"else '인센티브 105%' end " +
+"CASE t.name WHEN '팀A' THEN '인센티브 110%' " +
+"WHEN '팀B' THEN，'인센티브120%' " +
+"ELSE '인센티브 105%' END " +
 "from Team t";
 
 // 구루비 (비교대상)
 '''
    SELECT 
-   case t.name when *팀A' then '인센티브110%'
-   when '팀묘' then '인센티브 120%'
-   else '인센티브105%，end
-   from Team t
+   CASE t.name WHEN '팀A' THEN '인센티브110%'
+   WHEN '팀B' THEN '인센티브 120%'
+   ELSE '인센티브105%，END
+   FROM Team t
 '''
 ```
 
 ```xml
 <!-- META-INF/ormMember.xml 생성 -->
-
 <?xml version:"1.0" encoding="UTF-8"?>
 <entity-mappings xmlns="http://xmlns.jcp.org/xml/ns/persistence/orm" version="2.1">
 
@@ -901,7 +900,7 @@ hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 �
 </entity-mappings>
 ```
 - 참고
-  - XML에서 &, <,>는 XML 예약문자라 Samp;, &lt;, &gt;를 사용해야 하지만 <![CDATA[ ]]>안에서는 예약문자 자유롭게 사용.
+  - XML에서 &, <,>는 XML 예약문자라 &amp, &lt, &gt를 사용해야 하지만 <![CDATA[ ]]>안에서는 예약문자 자유롭게 사용.
   - XML과 어노테이션에 같은 설정 이 있으면 XML이 우선권
 
 <br>
