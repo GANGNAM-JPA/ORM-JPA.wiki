@@ -738,11 +738,83 @@ select group_concat(i.name) from Item i
 - 임베디드 타입은 비교를 지원하지 않는다
 - JPA 표준은 ''을 길이 0인 EmptyString으로 정했지만 데이터베이스에 따라 ''를 NULL로 사용하는 데이터베이스도 있으므로 확인하고 사용하자.
 - NULL 정의
-  - 
-  - 
+  - NULL과의 모든 수학적 계산 결과는 NULL
+  - Null == Null은 알 수 없는 값
+  - Null is Null은 참
+
+JPA 표준 명세는 Null(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음과 같이 정의
+나중에 자세히 알아보기 
+- AND
+||T|F|U|
+|-|-|-|-|
+|T|T|F|U|
+|F|F|F|F|
+|U|||UFU|
+
+- OR 
+||T|F|U|
+|-|-|-|-|
+|T|T|T|T|
+|F|T|F|U|
+|U|T|U|U|
+
+- NOT
+|||
+|-|-|
+|T|F|
+|F|T|
+|U|U|
 
 ## 10.2.14 엔티티 직접 사용 - JPQL 
+### 기본키값
+JPQL에서 엔티티 객체를 직접 사용하면 SQL에서는 해당 엔티티의 기본 키값을 사용한다
+```SQL
+select count (m. id) from Member m //엔티티의 아이디를 사용
+select count (m) from Member m //엔티티를 직접 사용
+
+// 위 둘다 같은 쿼리 
+select count(m.id) as ent from Member m
+```
+엔티티를 파라미터로 직접 받는 코드(엔티티로 파라미터 줘도 ID로 조회)
+```JAVA
+String qlString = "select m from Member m where m = :member";
+List resultList = em.createQuery(qlString)
+                  .setParameter("member", member)
+                  .getResultList();
+
+// 실행된 SQL 
+select m.* from Member m where m.id=?
+
+// qlString 쿼리를 ID로 조회해도 같다.
+"select m from Member m where m = :member";
+```   
+
+### 외래키값
+```JAVA
+// 외래 키 대신에 엔티티를 직접 사용
+Team team = em.find(Team.class, 1L); // 기본키 값이 1L인 팀 엔티티를 파라미터로 사용
+String qlString = "select m from Member m where m.team = :team";
+List resultList = em.createQuery(qlString)
+                  .setParameter("team", team)
+                  .getResultList();
+
+// 실행된 SQL
+select m.* from Member m where m. team_id=?
+
+// qlString 쿼리를 ID로 조회해도 같다.
+"select m from Member m where m.team.id = :teamld"
+```
+
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
+JPQL 쿼리는 크게 동적 쿼리와 정적 쿼리로 나뉜다.
+- `동적쿼리` 
+  - em.createQuery("select 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다.
+- `정적쿼리` = Named 쿼리
+  - 미리 정의한 쿼리에 이름을 부여해서 필요할 때 사용한다. 한 번 정의하면 변경할 수 없는 정적인 쿼리다.
+  - `애플리케이션 로딩시점에 JPQL 문법을 체크`하고 미리 파싱해 둔다. 따라서 `오류를 빨리 확인`할 수 있고，사용하는 시점에는 `파싱된 결과를 재사용`하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 `데이터베이스의 조회 성능 최적화에도 도움`이 된다.
+
+> @NamedQuery
+
 
 <br>
 
