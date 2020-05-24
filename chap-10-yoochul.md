@@ -807,14 +807,101 @@ select m.* from Member m where m. team_id=?
 
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
 JPQL 쿼리는 크게 동적 쿼리와 정적 쿼리로 나뉜다.
-- `동적쿼리` 
-  - em.createQuery("select 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다.
-- `정적쿼리` = Named 쿼리
+- **동적쿼리**
+  - em.createQuery("select..") 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다.
+- **정적쿼리** = Named 쿼리
   - 미리 정의한 쿼리에 이름을 부여해서 필요할 때 사용한다. 한 번 정의하면 변경할 수 없는 정적인 쿼리다.
-  - `애플리케이션 로딩시점에 JPQL 문법을 체크`하고 미리 파싱해 둔다. 따라서 `오류를 빨리 확인`할 수 있고，사용하는 시점에는 `파싱된 결과를 재사용`하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 `데이터베이스의 조회 성능 최적화에도 도움`이 된다.
+  - **애플리케이션 로딩시점에 JPQL 문법을 체크**하고 미리 파싱해 둔다. 따라서 **오류를 빨리 확인**할 수 있고，사용하는 시점에는 **파싱된 결과를 재사용**하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 **데이터베이스의 조회 성능 최적화에도 도움**이 된다.
 
-> @NamedQuery
+`@NamedQuery` `@NamedQueries`
+```JAVA
+// 1. NamedQuery 설정  
+@Entity
+@NamedQuery(
+   name = "Member.findByUsername",
+   query= "select m from Member m where m.username = :username" )
+public class Member {
+   // ...
+}
 
+// 2. NamedQueries 복수개 설정
+@Entity
+@NamedQueries({
+   @NamedQuery(
+      name = "Member.findByUsername",
+      query="select m from Member m where m.username = :username"),
+   @NamedQuery(
+      name = "Member.count",
+      query= "select count(m) from Member m")
+   })
+public class Member {
+   // ...
+}
+
+// 2. 사용시 
+List<Member> resultList = em.createNamedQuery("Member.findByUsername", Member.class)
+                        .setParameter("username", ”회원1")
+                        .getResultList();
+```
+**Member.findByUsername**처럼 앞에 엔티티 이름을 주었는데, Named 쿼리는 **영속성 유닛 단위로 관리**되므로 **충돌을 방지**하기 위해 엔티티 이름을 앞에 주었다. 즉, 엔티티 이름이 앞에 있으면 관리하기가 쉽다.
+
+```java
+@Target({TYPE})
+public @interface NamedQuery {
+   String name (); //Named 쿼리 이름 (필수)
+   String query () ; //JPQL 정의 (필수)
+   LockModeType lockMode () default NONE; //쿼리 실행 시 락모드를
+   //설정할 수 있다.
+   QueryHint [ ] hints () default {}; //JPA 구현체에 쿼리 힌트를 줄 수 있다.
+}
+```
+lockMode : 쿼리 실행 시 락을 건다. 16.1절에서 자세히.
+hints : SQL 힌트가 아니라 JPA 구현체에게 제공하는 힌트. 2차 캐시를 다룰 때 사용한다.
+
+### Named 쿼리를 XML에 정의
+- JPA에서 어노테이션으로 작성할 수 있는 것은 XML로도 작성
+- Named 쿼리를 작성할 때, XML을 사용하는 것이 더 편리. 멀티라인을 자바에서 다루면은 아래처럼 상당히 귀찮기 때문이다.
+```java
+// 자바 
+"select n +
+"case t.name when '팀A' then '인센티브 110%' " +
+"when '팀B' then，'인센티브120%' " +
+"else '인센티브 105%' end " +
+"from Team t";
+
+// 구루비 (비교대상)
+'''
+   select
+   case t.name when *팀A' then '인센티브110%'
+   when '팀묘' then '인센티브 120%'
+   else '인센티브105%，end
+   from Team t
+'''
+```
+
+```xml
+<!-- META-INF/ormMember.xml 생성 -->
+
+<?xml version:"1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://xmlns.jcp.org/xml/ns/persistence/orm" version="2.1">
+
+   <named-query name= "Member.findByUsername">
+      <query><CDATA[
+         select m
+         from Member m
+         where m.username = :username
+      ]></query>
+   </named-query>
+
+   <named-query name="Member.count">
+      <query>select count(m) from Member m</query>
+   </named-query>
+
+</entity-mappings>
+```
+- 참고
+  - XML에서 &, <,>는 XML 예약문자라 Samp;, &lt;, &gt;를 사용해야 하지만 <![CDATA[ ]]>안에서는 예약문자 자유롭게 사용.
+  - XML과 어노테이션에 같은 설정 이 있으면 XML이 우선권
 
 <br>
 
