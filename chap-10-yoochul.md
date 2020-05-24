@@ -401,7 +401,7 @@ select m.username
 from Member m
 join m.team t
 join m.orders o
-where t.name = *팀A'
+where t.name = '팀A'
 ```
 경로 표현식을 이해하려면 우선 다음 용어들을 알아야 한다. 
 - 상태필드: 단순히 값을 저장하는 필드
@@ -453,7 +453,7 @@ SELECT m.*
 FROM Orders o INNER JOIN Member m on o.member_id=m.id 
 ```
 단일 값 연관 경로 실습 - 354p UML 참고
-- `주문` 중에서 `상품명`이 'productA'고 `배송지`가 'JINJU'인 회원이 소속된 팀을 조회해보자.
+- **주문** 중에서 **상품명**이 'productA'고 **배송지**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
 SELECT o.member.team
 FROM Order o
@@ -497,7 +497,7 @@ SELECT t.members.size FROM Team t
 2. 컬렉션은 경로 탐색의 끝이다. 컬렉션에서 경로 탐색을 하려면 명시적으로 조인해서 별칭을 얻어야 한다.
 3. 경로 탐색은 주로 SELECT, WHERE 절 (다른 곳에서도 사용됨)에서 사용하지만 묵시적 조인으로 인해 SQL의 FROM 절에 영향을 준다.
 
-결론, 단순하고 성능에 이슈가 없으면 크게 문제가 안 되지만 성능이 중요하면 분석하기 쉽도록 묵시적 조인보다는 `명시적 조인을 사용하자.`
+결론, **단순하고 성능에 이슈가 없으면** 크게 문제가 안 되지만 성능이 중요하면 분석하기 쉽도록 묵시적 조인보다는 **명시적 조인을 사용하자.**
 
 ## 10.2.9 서브 쿼리 - JPQL 
 실습 위주로 해야지..
@@ -524,28 +524,28 @@ WHERE m.orders.size > 0
   - [NOT] IN (subquery)
 
 문제 - 팀A 소속인 회원 
-요구 - 서브쿼리 사용하고 EXISTS 사용
+&nbsp;요구 - 서브쿼리 사용하고 EXISTS 사용
 ```sql
 SELECT m FROM Member m
 WHERE EXISTS (SELECT t FROM  m.team t WHERE t.name = '팀A*)
 ```
 
 문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들
-요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
+&nbsp;요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 SELECT o FROM Order o
 WHERE o.orderAmount > ALL (SELECT p.stockAmount FROM Product p)
 ```
 
 문제 - 어떤 팀이든 팀에 소속된 회원
-요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
+&nbsp;요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 SELECT m FROM Member m
 WHERE m.team = ANY (SELECT t FROM Team t)
 ```
 
 문제 - 20세 이상을 보유한 팀
-요구 - 서브쿼리 사용하고 IN 사용
+&nbsp;요구 - 서브쿼리 사용하고 IN 사용
 ```sql
 SELECT t FROM Team t
 WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
