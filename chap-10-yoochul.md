@@ -642,8 +642,105 @@ SELECT NULLIF(m.username, '관리자') FROM Member m
 ```
 
 ## 10.2.11 다형성쿼리 - JPQL 
+JPQL로 부모 엔티티를 조회하면 그 자식 엔티티도 함께 조회한다.
+```JAVA
+@Entity
+@InherItance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = nDTYPE")
+public abstract class Item {...}
+
+@Entity
+@DiscriminatorValue("B")
+public class Book extends Item {
+   //...
+   private String author;
+}
+//Album, Movie 생략
+```
+
+```java
+List resultList =
+em.createQuery("select i from Item i").getResultList();
+```
+위 실행시 두가지 전략(단일테이블, 조인)을 사용할때 SQL이 다음과 같이 나온다.
+
+```SQL
+// InheritanceType.SINGLE_TABLE 때 SQL
+SELECT * FROM ITEM
+
+// InheritanceType.JOINED 때 SQL
+SELECT
+   i.ITEM_ID, i.DTYPE, i.name, i.price, i.stockQuantity,
+   b.author, b.isbn,
+   a.artist, a.etc,
+   m.actor, m.director
+FROM 
+   Item i
+left outer join
+   Book b on i.ITEM_ID=b.ITEM_ID
+left outer join
+   Album a on i.ITEM_ID=a.ITEM_ID
+left outer join
+   Movie m on i.ITEM_ID=m.ITEM_ID
+```
+
+`TYPE` - 조회 대상을 특정 자식 타입으로 한정할 때 사용
+예, Item 중에 Book, Movie를 조회하라.
+```SQL
+// JPQL
+select i from Item i
+where type(i) IN (Book, Movie)
+
+// SQL
+SELECT i FROM Item i
+WHERE i.DTYPE in ('B', 'M')
+```
+
+TREAT - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다.
+부모 타입인 Item을 자식 타입인 Book으로 다룬다. 따라서 author 필드에 접근할 수 있다.
+```
+//JPQL
+select i from Item i where treat(i as Book).author = 'kim'
+
+//SQL
+select i.* from Item i
+where
+i.DTYPE='B'
+and i.author='kim'
+```
+
 ## 10.2.12 사용자 정의 함수 호출(JPA 2.1) - JPQL 
+문법:
+- function_invocation::= FUNCTION(function_name {, function_arg}*)
+예
+- select function('group_concat', i.name) from Item i
+// 인터넷 더 찾아보자
+
+- 하이버네이트의 경우 - 아래같이 방언 클래스를 상속해서 구현하고 사용할 데이터베이스 함수를 미리 등록해야 한다.
+```java
+// 방언 클래스를 상속
+public class MyH2Dialect extends H2Dialect {
+   public MyH2Dialect() {
+      registerFunction( "group_concat", new StandardSQLFunction
+         ("group_concat", StandardBasicTypes. STRING));
+   }
+}
+
+//상속한 방언 클래스 등록(persistence.xml)
+<property name="hibernate.dialect" value=”hello.MyH2Dialect" />
+
+// 이렇게 사용 
+select group_concat(i.name) from Item i
+```
+
 ## 10.2.13 기타정리 - JPQL 
+- enum은 = 비교 연산만 지원한다.
+- 임베디드 타입은 비교를 지원하지 않는다
+- JPA 표준은 ''을 길이 0인 EmptyString으로 정했지만 데이터베이스에 따라 ''를 NULL로 사용하는 데이터베이스도 있으므로 확인하고 사용하자.
+- NULL 정의
+  - 
+  - 
+
 ## 10.2.14 엔티티 직접 사용 - JPQL 
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
 
