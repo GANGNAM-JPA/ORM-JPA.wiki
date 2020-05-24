@@ -21,7 +21,7 @@ Welcome to the ORM-JPA wiki!
 
 ## 5주차
 * [[chapter 8] 프록시와 연관관계 관리 @incheol](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-8) 
-* [[chapter 9] 값 타입 @hyungjoon](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
 
 ## 6주차
+* [[chapter 9] 값 타입 @hyungjoon](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-9) 
 * [[chapter 10] 객체지향 쿼리 언어 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10) 
