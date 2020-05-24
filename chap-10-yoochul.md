@@ -22,7 +22,7 @@
 2. Criteria
   + JPA을 생성하는 빌더 클래스
   + 프로그래밍 코드로 JPQL을 작성
-  + 런타임 시점 아닌 컴파일 시점에 오류를 발견할
+  + 런타임 시점 아닌 컴파일 시점에 오류를 발견할 수 있다
   + IDE를 사용하면 코드 자동완성을 지원
   + 동적 쿼리를 작성하기 편리
 3. QueryDSL
@@ -32,8 +32,7 @@
 4. Native SQL
   + JPQL이 지원하지 않는 기능도 있다. 이때는 네이티브 SQL을 사용
 5. JDBC 직접 사용, SQL 매퍼 프레임워크(마이바티스) 사용
-  + 언제쓰는가? 궁금...
-  + 강제로 플러시 필요(이유-JPA 우회에서 쿼리)하다. 안그럼
+  + 강제로 플러시 필요(이유-JPA 우회에서 쿼리)하다.
 
 ```java
 ------------- 유저이름이 KIM인 멤버만 뽑아내보자. ------------
@@ -69,7 +68,7 @@ List<Member> resultList =
 ![UML과 ERD](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M7_OctblBX79rojJrUS%2F-M7_Qinp1926awahT2l9%2Fimage.png?alt=media&token=46ac7dc5-688e-477d-8eec-a610029a36d1)
 - 
   - Address는 임베디드 타입인데 이것은 값 타입이므로 UML에서 스테레오 타입을 사용해 <<Value>> 로 정의
-  - 주문에 제품 한종류만 담을 수 있고, 한종류 제품 여러개 가능. JPQL 이해목적으로 단순화.
+  - 주문에 제품 한종류만 담을 수 있고, 한종류 제품 여러개 주문에 들어간다. JPQL 이해목적으로 단순화.
 
 
 ### 시작하기 전에 JPQL의 특징 정리
