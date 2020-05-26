@@ -632,7 +632,7 @@ TRIM(' ABC ')  = 답은?
 LOCATE('DE', 'ABCDEFG') = 답은?
 ```
 
-- 수학함수: ABC,SQRT, MOD, SIZE, INDEX
+- 수학함수: ABS,SQRT, MOD, SIZE, INDEX
 - 날짜함수: CURRENT_DATE, CURRENT_TIME, CURRENT_TIMESTAMP
 
 하이버네이트에서는 아래 기능 지원
@@ -692,7 +692,7 @@ public class Book extends Item {
 ```java
 List resultList = em.createQuery("select i from Item i").getResultList();
 ```
-위 실행시 두가지 전략(단일테이블, 조인)을 사용할때 SQL이 다음과 같이 나온다.
+위 실행시 두가지 전략(단일테이블, 조인)을 사용할때 각각 SQL이 다음과 같이 나온다.
 
 ```SQL
 // InheritanceType.SINGLE_TABLE 때 SQL
