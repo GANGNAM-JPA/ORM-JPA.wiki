@@ -74,11 +74,11 @@ List<Member> resultList =
 - 객체지향 쿼리이기 때문에, 테이블을 대상으로 쿼리하는 것이 아니라 엔티티 객체를 대상으로 쿼리한다.
 - SQL을 추상화해서 특정 데이터베이스 SQL에 의존하지 않는다.
 
-## 10.2.1 기본 문법과쿼리 API - JPQL 
+## 10.2.1 기본 문법과 쿼리 API - JPQL 
 - INSERT문만 은 없다. persist() 사용.
 - JPQL에서 UPDATE, DELETE = 벌크 연산, 10.6절에서 설명
 - 대소문자 구분, 다만,  SELECT, FROM, AS 같은 JPQL 키워드는 대소문자를 구분 X
-- 클래스 명이 아니라 엔티티명
+- 클래스 명이 아니라 엔티티명. 예, Member.
 - JPQL은 별칭을 필수(Alias=Identification variable)
 
 ```sql
@@ -92,30 +92,30 @@ SELECT username FROM Member m; -- X
 
 #### TypeQuery 예제
 ```java
-TypedQuery<Meniber> query = em.createQuery ("SELECT m FROM Member m" , Member.class) ;
+TypedQuery<Member> query = em.createQuery("SELECT m FROM Member m" , Member.class) ;
 List<Member> resultList = query.getResultList();
 for (Member member : resultList) {
-   System.out.printin("member = ” + member);
+   System.out.println("member = " + member);
 }
 ```
 #### Query 예제
   - 2개 반환(username, age)으로 조회대상 타입이 명확하지 않음.
 ```java
 Query query =
-      em.createQuery (" SELECT m.username, m.age from Mennber m") ; 
+      em.createQuery("SELECT m.username, m.age from Member m") ; 
 List resultList = query.getResultList();
 for (Object o : resultList) {
    Object [] result = (Object []) o; //결과가둘 이상이면 Object [] 반환
-   System.out.printin("username = " + result[0]);
-   System.out.printin("age = " + result[1]);
+   System.out.println("username = " + result[0]);
+   System.out.println("age = " + result[1]);
 }
 ```
-- 타입을 변환할 필요가 없는 TypeQuery를 사용하는 것이 더 편리
 - **query.getResultList()**: 결과를 예제로 반환. 결과가 없으면 빈 컬렉션을 반환
 - **query.getSingleResult()**: 결과가 정확히 하나일 때 사용
   - 결과가 없으면 `NoResultException` 예외가 발생한다.
   - 결과과 1 개보다 많으면 `NonUniqueResultException` 예외가 발생한다.
 
+타입을 변환할 필요가 없는 TypeQuery를 사용하는 것이 더 편리
 
 ## 10.2.2 파라미터 바인딩 - JPQL 
 
@@ -133,14 +133,14 @@ List<Member> members =
    .setParameter(1, usernameParam)
    .getResultList();
 ```
-- 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확하다. 
+- 저자에 따르면, 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확하다. 
 - SQL 인젝션 공격 대응책
   - 위험코드 "select m from Member m where m.username = '" + usernameParam + "'"
 
 
 ## 10.2.3  프로젝션 - JPQL 
 - 조회할 대상을 지정하는 것
-- 프로젝션 대상인 3가지 엔티티, 임베비디드 타입,스칼라 타입 그리고 3가지의 복합
+- 프로젝션 대상인 3가지 엔티티, 임베디드 타입, 스칼라 타입 그리고 3가지의 복합
 - 위와 함께 NEW 명령어도 대해 알아보자.
 #### 엔티티 
 - 엔티티를 프로젝션 대상으로 사용
@@ -154,9 +154,10 @@ SELECT m.team FROM Member m //팀
 - 영속성 컨텍스트에서 관리 X
 - 조회의 시작점이 될 수 없다는 제약
 ```java
-String query = "SELECT a FROM Address a";
+String query = "SELECT a FROM Address a"; // 잘못된 쿼리
 
-String query = "SELECT o.address FROM Order o";
+// 이렇게 하여야 임베디드 값을 조회할 수 있다.
+String query = "SELECT o.address FROM Order o"; 
 List<Address> addresses = em.createQuery(query, Address.class).getResultList();
 
 ```
@@ -188,8 +189,8 @@ List<Object[]> resultList =
       .getResultList ();
 for (Object[] row : resultList) {
    Member member = (Member) row[0]; //엔티티
-   Product product = (Product) row [ 1 ]; //엔티티
-   int orderAmount = (Integer) row [2]; //스칼라
+   Product product = (Product) row[1]; //엔티티
+   int orderAmount = (Integer) row[2]; //스칼라
 }
 ```
 - 이때도 조회한 엔티티는 영속성 컨텍스트에서 관리
@@ -216,7 +217,7 @@ TypedQuery<UserDTO> query =
 List<UserDTO> resultList = query.getResultList();
 
 ```
-- TypeQuery 사용할 수 있어서 지루한 객체 변환 작업을 줄일 수 있다.
+- 지루한 객체 변환 작업을 줄일 수 있다.
 
 #### 주의사항
 1. 패키지 명을 포함한 전체 클래스 명을 입력해야 한다.(new jpabook.jpql.UserDTO(m.username, m.age))
