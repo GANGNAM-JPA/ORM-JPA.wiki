@@ -318,6 +318,24 @@ from Member m
 - DISTINCT를 COUNT에서 사용할 때 임베디드 타입은 지원하지 않는다.
 
 #### GROUP BY, HAVING
+팀테이블
+|id|team_name|
+|-|-|
+|1|팀1|
+|2|팀2|
+|3|팀3|
+
+멤버 테이블
+|id|name|age|team_id|
+|-|-|-|-|
+|1|멤버|11|1|
+|2|멤버|12|2|
+|3|멤버|13|3|
+|4|멤버|14|1|
+|5|멤버|15|2|
+|6|멤버|16|3|
+
+
 - 팀 이름을 기준으로 그룹별로 묶어서 통계
 ```sql
 SELECT t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
