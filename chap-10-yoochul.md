@@ -130,18 +130,19 @@ List<Member> resultList = query.getResultList();
 
 // 위치 기준파라미터
 List<Member> members =
-   em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class)
-   .setParameter("username", usernameParam)
+   em.createQuery("SELECT m FROM Member m where m.username = ?1", Member.class)
+   .setParameter(1, usernameParam)
    .getResultList();
 ```
-- 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확
+- 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확하다. 
 - SQL 인젝션 공격 대응책
   - 위험코드 "select m from Member m where m.username = '" + usernameParam + "'"
 
 
 ## 10.2.3  프로젝션 - JPQL 
 - 조회할 대상을 지정하는 것
-- 프로젝션 대상인 3가지 엔티티，엠비디드 타입，스칼라 타입 그리고 3가지의 복합과 NEW 명령어에 대해 알아보자.
+- 프로젝션 대상인 3가지 엔티티, 임베비디드 타입,스칼라 타입 그리고 3가지의 복합
+- 위와 함께 NEW 명령어도 대해 알아보자.
 #### 엔티티 
 - 엔티티를 프로젝션 대상으로 사용
 - 조회한 엔티티는 영속성 컨텍스트에서 관리
@@ -161,20 +162,20 @@ List<Address> addresses = em.createQuery(query, Address.class).getResultList();
 
 ```
 #### 스칼라 
-- 숫자，문자，날짜와 같은 기본 데이터 타입
+- 숫자, 문자, 날짜와 같은 기본 데이터 타입
 ```java
-// 1
+// 1 문자 
 List<String> usernames = em.createQuery("SELECT username FROM Member m", String.class)
                            .getResultList();
 
-// 2 통계쿼리
+// 2 숫자 - 통계쿼리
 Double orderAmountAvg = em.createQuery("SELECT AVG(o.orderAmount) FROM Order o", Double.class)
                         .getSingleResult();
 ```
 
 #### 여러값 조회
 ```java
-// 1 
+// 1 문자 + 숫자 
 List<Object[]> resultList = em.createQuery("SELECT m.username, m.age FROM Member m")
                               .getResultList();
 for (Object[] row : resultList) {
@@ -182,7 +183,7 @@ for (Object[] row : resultList) {
    Integer age = (Integer) row[1];
 }
 
-// 2 
+// 2 엔티티 + 숫자
 List<Object[]> resultList =
       em.createQuery("SELECT o.member, o.product, o.orderAmount FROM Order o")
       .getResultList ();
@@ -285,12 +286,23 @@ query.getResultList();
 #### 집합함수 사용
 ```SQL
 select
-   COUNT (m) , //회원수
+   COUNT(m) , //회원수
    SUM(m.age), //나이합
    AVG(m.age), //의롸01
-   MAX (m.age), //최대 나이
-   MIN (m. age) //최소 나이
+   MAX(m.age), //최대 나이
+   MIN(m.age) //최소 나이
 from Member m
+from Member m
+
+// 문제 
+1. 리턴값 타입은?
+- AVG(m.age) // long, int, double?
+- COUNT(m) 
+
+2. 아래와 같은 함수가 사용될수 있을까? 
+//주문테이블 주문날짜 컬
+- AVG(ORDERS.orderdate) 
+- MAX(ORDERS.orderdate) 
 ```
 
 |함수|설명|
