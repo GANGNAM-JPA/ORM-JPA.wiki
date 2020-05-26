@@ -377,9 +377,10 @@ SELECT m FRCM Member m INNER JOIN m. team t WHERE t.name = :teamName
 SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
 3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
 SELECT t, m FROM Team t LEFT JOIN t.members m --일대다
-4. [세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
+4. 세타조인
 SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 ```
+[세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
 ```java
 String teamName = "팀A";
 String query = "여기 원하는 조인 쿼리를 넣는다." 
@@ -417,7 +418,7 @@ SELECT m FROM Member m JOIN FETCH m.team
 
 #### 페치조인 정리
 - 페치 조인은 실무에서 자주 사용 
-- 객체 그래프를 유지할 때 사용하면 효과적?
+- 객체 그래프를 유지할 때 사용하면 효과적. 멤버->팀.
 - 여러 테이블을 조인해서 엔티티가 가진 모양이 아닌 전혀 다른 결과를 내야 하다면 억지로 페치 조인을 사용하기보다는 여러 테이블에서 필요한 필드들만 조회해서 DTO로 반환하는 것이 더 효과적일 수 있다.
 
 
@@ -476,13 +477,13 @@ SELECT m.name, m.age FROM Member m
 ```
 ###  단일 값 연관 경로 
 ```sql
-JPQL - 단일 값 연관 경로
+//JPQL - 단일 값 연관 경로
 SELECT o.member FROM Order o -- order:member N:1
-SQL - 단일 값 연관 경로
-SELECT m.*
-FROM Orders o INNER JOIN Member m on o.member_id=m.id 
+//SQL - 단일 값 연관 경로
+SELECT m.* FROM Orders o INNER JOIN Member m on o.member_id = m.id
 ```
-단일 값 연관 경로 실습 - 354p UML 참고
+354p UML 참고하기
+
 - **주문** 중에서 **상품명**이 'productA'고 **배송지**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
 SELECT o.member.team
@@ -490,9 +491,7 @@ FROM Order o
 WHERE o.product.name = 'productA' and o.address.city = 'JINJU'
 ```
 - 문제 - 위에는 명시적일까? 묵시적걸까?
-  - o.member.tea와 같이 경로탐색을 사용했기에 묵시적이다.
 - 문제 - 위 쿼리는 몇번의 조인이 일어날까?
-  - 3번 아래 참고 
 
 실행된 SQL
 ```sql
@@ -505,7 +504,7 @@ WHERE p.name='productA' AND o.city='JINJU'
 ```
 
 ### 컬렉션 값 연관 경로 탐색
-- 컬렉션 값에서 경로 탐색을 시도하는 실수를 많이 한다.
+- 컬렉션 값에서 경로 탐색을 시도하는 실수를 하지말자.
 ```sql
 SELECT t.members FROM Team t //성공
 SELECT t.members.username FROM Team t //실패
@@ -523,7 +522,7 @@ SELECT t.members.size FROM Team t
 ```
 ### 묵시적 조인 시 주의사항
 경로 탐색을 사용하면 묵시적 조인이 발생해서 SQL에서 내부 조인이 일어난다.
-1. 항상 내부 조인이다.
+1. 항상 내부 조인이다. `SELECT t.members FROM Team t` 에서 '팀1'에 멤버가 없으면 결과에서 제외됨.
 2. 컬렉션은 경로 탐색의 끝이다. 컬렉션에서 경로 탐색을 하려면 명시적으로 조인해서 별칭을 얻어야 한다.
 3. 경로 탐색은 주로 SELECT, WHERE 절 (다른 곳에서도 사용됨)에서 사용하지만 묵시적 조인으로 인해 SQL의 FROM 절에 영향을 준다.
 
