@@ -341,6 +341,10 @@ from Member m
 SELECT t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
 FROM Member m LEFT JOIN m.team t
 GROUP BY t.name
+// 결과
+// 팀1, 2, 11+14, 12.5, 14, 11
+// 팀2, 2, 12+15, 13.5, 15, 12
+// 팀3, 2, 13+16, 14.5, 16, 13
 ```
 - 그룹별 통계 데이터 중에서 평균나이가 10살 이상인 그룹을 조회
 ```sql
@@ -349,8 +353,9 @@ FROM
    Member m LEFT JOIN m.team t
 GROUP BY t.name
 HAVING AVG(m.age) >= 10
+// 나이가 모두 10살 위이므로 위와 동일
 ```
-- 보통 전체 데이터를 기준으로 처리하므로 실시간으로 사용하기엔 부담
+- 통계쿼리는 보통 전체 데이터를 기준으로 처리하므로 실시간으로 사용하기엔 부담
 - 사용자가 적은 새벽에 통계 쿼리를 실행
 
 #### ORDER BY
@@ -372,7 +377,7 @@ SELECT m FRCM Member m INNER JOIN m. team t WHERE t.name = :teamName
 SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
 3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
 SELECT t, m FROM Team t LEFT JOIN t.members m --일대다
-4. 세타조인  
+4. [세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
 SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 ```
 ```java
@@ -400,17 +405,13 @@ SELECT m,t FROM Member m LEFT JOIN m.team t ON t.name = 'A'
 SELECT m FROM Member m JOIN FETCH m.team
 ```
 
-아래 설명할 정도로 책이 깔끔하지안은거 가타
-#### 컬렉션페치조인 
-#### 페치 조인과 DISTINCT
-Q. distinct는 컬렉션 패치조인하고 꼭 가이 써야 하는가?
 #### 페치 조인의 특징과 한계
 - 특징
   - 페치 조인은 글로벌 로딩 전략보다 우선한다(`@0neToMany(fetch = FetchType.LAZY)` //글로벌 로딩 전략)
   - 글로벌 로딩 전략을 지연 로딩으로 설정해도 JPQL에서 페치 조인을 사용하면 페치 조인을 적용해서 함께 조회
-  - 따라서 지연 로딩을 사용하고 최적화가 필요하면 페치 조인을 적용하는 것이 효과적
+  - 따라서 기본적으로 지연 로딩을 사용하고, 경우에 따라 EAGER로딩이 필요할 경우, 최적화를 위해 페치 조인을 적용하는 것이 효과적
 - 한계
-  - 페치 조인 대상에는 별칭을 줄 수 없다. 따라서 SELECT, WHERE 절，서브 쿼리에 페치 조인 대상을 사용할 수 없다. (하이버네이트는 지원)
+  - 페치 조인 대상에는 별칭을 줄 수 없다. 따라서 SELECT, WHERE 절，서브 쿼리에 페치 조인 대상을 사용할 수 없다. (하이버네이트는 지원) 예를들어, 위 페치조인대상인 팀의 컬럼으로 where절에서 사용불가.
   - 둘 이상의 컬렉션을 페치할 수 없다. 카테시안 곱이 만들어지므로 주의. 
   - 컬렉션을 페치 조인하면 페이징 API（setFirstResult, setMaxResults）를 사용할 수 없다. 컬렉션(일대다)이 아닌 단일 값 연관 필드（일대일，다대일）들은 페치 조인을 사용해도 페이징 API를 사용할 수 있다.
 
