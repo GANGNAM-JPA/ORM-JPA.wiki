@@ -585,6 +585,7 @@ WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
 
 문제 - WHERE절의 like 조건에서 '회원%'는 회원1, 회원ABC같은 것을 찾아낸다. 그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
 ```sql
+
 WHERE m.username LIKE '회원\%' ESCAPE '\'
 ```
 ### 컬렉션식
@@ -614,7 +615,8 @@ WHERE m.orders IS NULL
 - IS NULL은 컬렉션 식이 아니다.
 
 #### 컬렉션 멤버식
-매개변수로 받은 멤버가 속한 팀을 컬렉션의 멤버식을 이용해 찾아보자.
+- 문법 : { 엔티티나 값} [NOT] MEMBER [OF] { 컬렉션값 연관 경로 }
+- 매개변수로 받은 멤버가 속한 팀을 컬렉션의 멤버식을 이용해 찾아보자.
 ```SQL
 SELECT t FROM Team t
 WHERE :memberParam member of t.members
