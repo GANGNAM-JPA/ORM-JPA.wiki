@@ -777,15 +777,15 @@ SELECT
    m.actor, m.director
 FROM 
    Item i
-LEFT OUTER JOIN 
-   Book b ON i.ITEM_ID=b.ITEM_ID
-LEFT OUTER JOIN 
-   Album a ON i.ITEM_ID=a.ITEM_ID
-LEFT OUTER JOIN 
-   Movie m ON i.ITEM_ID=m.ITEM_ID
+   LEFT OUTER JOIN 
+      Book b ON i.ITEM_ID=b.ITEM_ID
+   LEFT OUTER JOIN 
+      Album a ON i.ITEM_ID=a.ITEM_ID
+   LEFT OUTER JOIN 
+      Movie m ON i.ITEM_ID=m.ITEM_ID
 ```
 
-`TYPE` - 조회 대상을 특정 자식 타입으로 한정할 때 사용
+`TYPE` - 조회 대상을 특정 자식 타입으로 한정할 때 사용. 
 예, Item 중에 Book, Movie를 조회하라.
 ```SQL
 // JPQL
@@ -797,8 +797,7 @@ SELECT i FROM Item i
 WHERE i.DTYPE in ('B', 'M')
 ```
 
-`TREAT` - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다.
-부모 타입인 Item을 자식 타입인 Book으로 다룬다. 따라서 author 필드에 접근할 수 있다.
+`TREAT` - 자바의 타입 캐스팅과 비슷하며 상속 구조에서 부모 타입을 특정 자식 타입으로 다룰 때 사용한다. 예,부모 타입인 Item을 자식 타입인 Book으로 다룬다. 이로써 author 필드에 접근할 수 있다.
 ```SQL
 //JPQL
 SELECT i FROM Item i WHERE TREAT(i as Book).author = 'kim'
@@ -809,11 +808,29 @@ where i.DTYPE='B' AND i.author='kim'
 ```
 
 ## 10.2.12 사용자 정의 함수 호출(JPA 2.1) - JPQL 
-문법:
-- function_invocation::= FUNCTION(function_name {, function_arg}*)
-예
-- SELECT function('group_concat', i.name) FROM Item i
-// 인터넷 더 찾아보자
+- 문법:
+  - function_invocation::= FUNCTION(function_name {, function_arg}*) <br />
+- 예:
+  - SELECT function('group_concat', i.name) FROM Item i
+[https://thorben-janssen.com/database-functions/](사용자 정의 함수 참고)
+```sql
+// calculate 덧셈 함수
+CREATE OR REPLACE FUNCTION calculate(
+    IN 값1 double precision,
+    IN 값2 double precision,
+    OUT 합계 double precision)
+  RETURNS double precision AS
+BEGIN
+    합계 = 값1 + 값2;
+END;
+
+
+Author a = 
+   em.createQuery("SELECT a FROM Author a 
+                  WHERE a.id = function('calculate', 1, 2)", Author.class)
+   .getSingleResult();
+```
+
 
 - 하이버네이트의 경우 - 아래같이 방언 클래스를 상속해서 구현하고 사용할 데이터베이스 함수를 미리 등록해야 한다.
 ```java
@@ -821,12 +838,12 @@ where i.DTYPE='B' AND i.author='kim'
 public class MyH2Dialect extends H2Dialect {
    public MyH2Dialect() {
       registerFunction( "group_concat", new StandardSQLFunction
-         ("group_concat", StandardBasicTypes. STRING));
+         ("group_concat", StandardBasicTypes.STRING));
    }
 }
 
 //상속한 방언 클래스 등록(persistence.xml)
-<property name="hibernate.dialect" value=”hello.MyH2Dialect" />
+<property name="hibernate.dialect" value="hello.MyH2Dialect" />
 
 // 이렇게 사용 
 SELECT group_concat(i.name) FROM Item i
@@ -834,23 +851,26 @@ SELECT group_concat(i.name) FROM Item i
 
 ## 10.2.13 기타정리 - JPQL 
 - enum은 = 비교 연산만 지원한다.
-- 임베디드 타입은 비교를 지원하지 않는다
-- JPA 표준은 ''을 길이 0인 EmptyString으로 정했지만 데이터베이스에 따라 ''를 NULL로 사용하는 데이터베이스도 있으므로 확인하고 사용하자.
+- 임베디드 타입은 비교를 지원하지 않는다. 예, Order o WHERE o.address = ... X
+- JPA 표준은 ''을 길이 0인 EmptyString으로 정했지만, 데이터베이스에 따라 ''를 NULL로 사용하는 데이터베이스도 있으므로 확인하고 사용하자. 
 - NULL 정의
   - NULL과의 모든 수학적 계산 결과는 NULL
   - Null == Null은 알 수 없는 값
   - Null is Null은 참
 
-JPA 표준 명세는 Null(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음과 같이 정의
+JPA 표준 명세는 NULL(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음과 같이 정의
 나중에 자세히 알아보기 
-
+```SQL
+SELECT m FROM Member m
+WHERE 이름 > :파라미터1 AND 나이 > :파라미터2
+```
 **AND**
 
 |AND|T|F|U|
 |-|-|-|-|
 |T|T|F|U|
 |F|F|F|F|
-|U|||UFU|
+|U|U|F|U|
 
 **OR**
 
