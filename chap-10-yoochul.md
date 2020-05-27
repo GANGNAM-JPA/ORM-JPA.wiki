@@ -862,7 +862,7 @@ JPA 표준 명세는 NULL(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음
 나중에 자세히 알아보기 
 ```SQL
 SELECT m FROM Member m
-WHERE 이름 > :파라미터1 [AND/OR/NOT] 나이 > :파라미터2
+WHERE 조건1 [AND/OR/NOT] 조건2
 ```
 **AND**
 
