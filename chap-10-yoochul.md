@@ -292,7 +292,6 @@ select
    MAX(m.age), //최대나이
    MIN(m.age) //최소나이
 from Member m
-from Member m
 
 // 문제 
 1. 리턴값 타입은?
@@ -412,6 +411,16 @@ FROM
 WHERE
    T.NAME=?
 ```
+
+|id|name|age|team_id|id|team_name|
+|-|-|-|-|-|-|
+|1|멤버1|11|1|1|팀1|
+|2|멤버2|12|2|2|팀2|
+|3|멤버3|13|3|3|팀3|
+|4|멤버4|14|1|1|팀1|
+|5|멤버5|15|2|2|팀2|
+|6|멤버6|16|3|3|팀3|
+
 ```sql
 2. 외부조인
 SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
@@ -427,6 +436,16 @@ FROM
 WHERE
    T.NAME=?
 ```
+|id|name|age|team_id|id|team_name|
+|-|-|-|-|-|-|
+|1|멤버1|11|1|1|팀1|
+|2|멤버2|12|2|2|팀2|
+|3|멤버3|13|3|3|팀3|
+|4|멤버4|14|1|1|팀1|
+|5|멤버5|15|2|2|팀2|
+|6|멤버6|16|3|3|팀3|
+|7|멤버7|17|NULL|NULL|NULL|
+
 ```sql
 3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
 SELECT t, m FROM Team t LEFT [OUTER] JOIN t.members m --일대다
@@ -439,6 +458,7 @@ SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 // 내부조인중 하나
 // WHERE절을 사용
 // 전혀 관계없는 엔티티도 조인 가능. 멤버이름-팀이름.
+// 위에는 어떤 결과가 나올까? 
 ```
 
 [http://jidum.com/jidums/view.do?jidumId=166](조인)
@@ -487,7 +507,6 @@ SELECT m FROM Member m JOIN FETCH m.team
 
 
 ## 10.2.8 경로표현식 - JPQL 
-- JPQL에서 사용하는 경로 표현식을 알아보고 경로 표현식을 통한 묵시적 조인도 알아보자.
 - 경로 표현식이라는 것은 .(점)을 찍어 객체 그래프를 탐색하는 것
 - m.username, m.team, m.orders, t.name 
 ```SQL
@@ -546,7 +565,7 @@ SELECT o.member FROM Order o -- order:member N:1
 SELECT m.* FROM Orders o INNER JOIN Member m on o.member_id = m.id
 ```
 
-- **주문** 중에서 **상품명**이 'productA'고 **배송지**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
+- **주문** 중에서 **상품명**이 'productA'고 **배송지(도시)**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
 SELECT o.member.team
 FROM Order o
