@@ -334,13 +334,12 @@ from Member m
 멤버 테이블
 |id|name|age|team_id|
 |-|-|-|-|
-|1|멤버|11|1|
-|2|멤버|12|2|
-|3|멤버|13|3|
-|4|멤버|14|1|
-|5|멤버|15|2|
-|6|멤버|16|3|
-
+|1|멤버1|11|1|
+|2|멤버2|12|2|
+|3|멤버3|13|3|
+|4|멤버4|14|1|
+|5|멤버5|15|2|
+|6|멤버6|16|3|
 
 - 팀 이름을 기준으로 그룹별로 묶어서 통계
 ```sql
@@ -376,12 +375,42 @@ ORDER BY ent
 
 
 ## 10.2.6 JPQL 조인 - JPQL 
+팀테이블
+|id|team_name|
+|-|-|
+|1|팀1|
+|2|팀2|
+|3|팀3|
+|4|팀4|
+
+멤버 테이블
+|id|name|age|team_id|
+|-|-|-|-|
+|1|멤버1|11|1|
+|2|멤버2|12|2|
+|3|멤버3|13|3|
+|4|멤버4|14|1|
+|5|멤버5|15|2|
+|6|멤버6|16|3|
+|7|멤버7|17|NULL|
+
 ```sql
 1. 내부조인 
 SELECT m FROM Member m [INNER] JOIN m.team t WHERE t.name = :teamName
-// -> 특징 연관 필드를 사용. m.team 
+// -> 특징, 연관 필드를 사용. m.team 
 // -> FROM Member m JOIN Team t // 조인 오류!
 // 회원이 가지고 있는 연관 필드로 팀과 조인
+
+//실행된 SQL
+SELECT
+   M.ID AS ID,
+   M.AGE AS AGE,
+   M.TEAM_ID AS TEAM_ID,
+   M.NAME AS NAME
+FROM
+   MEMBER M INNER JOIN TEAM T ON M.TEAM_ID=T.ID
+WHERE
+   T.NAME=?
 ```
 ```sql
 2. 외부조인
