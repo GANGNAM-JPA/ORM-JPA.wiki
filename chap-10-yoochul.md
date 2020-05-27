@@ -440,9 +440,10 @@ SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 // WHERE절을 사용
 // 전혀 관계없는 엔티티도 조인 가능. 멤버이름-팀이름.
 ```
-```sql
+
 [http://jidum.com/jidums/view.do?jidumId=166](조인)
 [세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
+
 ```java
 String teamName = "팀A";
 String query = "여기 원하는 조인 쿼리를 넣는다." 
