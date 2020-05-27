@@ -880,9 +880,9 @@ WHERE 조건1 [AND/OR/NOT] 조건2
 |F|T|F|U|
 |U|T|U|U|
 
-**NOT**
+**NOT**=1
 
-|NOT||
+|NOT|| 
 |-|-|
 |T|F|
 |F|T|
@@ -892,8 +892,9 @@ WHERE 조건1 [AND/OR/NOT] 조건2
 ### 기본키값
 JPQL에서 엔티티 객체를 직접 사용하면 SQL에서는 해당 엔티티의 기본 키값을 사용한다
 ```SQL
-SELECT count (m. id) FROM Member m //엔티티의 아이디를 사용
-SELECT count (m) FROM  Member m //엔티티를 직접 사용
+// 쿼리 방법 2가지
+SELECT count (m. id) FROM Member m //기본키값 사용
+SELECT count (m) FROM  Member m //엔티티 자체 사용
 
 // 위 둘다 같은 쿼리 
 SELECT count(m.id) as ent FROM Member m
@@ -907,34 +908,32 @@ List resultList = em.createQuery(qlString)
 
 // 실행된 SQL 
 SELECT m.* FROM Member m WHERE m.id=?
-
-// qlString 쿼리를 ID로 조회해도 같다.
-"SELECT m FROM Member m WHERE m = :member";
 ```   
 
 ### 외래키값
 ```JAVA
 // 외래 키 대신에 엔티티를 직접 사용
-Team team = em.find(Team.class, 1L); // 기본키 값이 1L인 팀 엔티티를 파라미터로 사용
+Team team = em.find(Team.class, 1L);
 String qlString = "SELECT m FROM Member m WHERE m.team = :team";
 List resultList = em.createQuery(qlString)
                   .setParameter("team", team)
                   .getResultList();
 
 // 실행된 SQL
-SELECT m.* from Member m WHERE m. team_id=?
+SELECT m.* from Member m WHERE m.team_id=?
 
 // qlString 쿼리를 ID로 조회해도 같다.
-"SELECT m FROM Member m WHERE m.team.id = :teamld"
+"SELECT m FROM Member m WHERE m.team.id = :teamId"
 ```
 
 ## 10.2.15 Named Query: 정적쿼리 - JPQL 
 JPQL 쿼리는 크게 동적 쿼리와 정적 쿼리로 나뉜다.
 - **동적쿼리**
-  - em.createQuery("select..") 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다.
+  - em.createQuery("select..") 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 
+  - 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다. (무슨말?)
 - **정적쿼리** = Named 쿼리
   - 미리 정의한 쿼리에 이름을 부여해서 필요할 때 사용한다. 한 번 정의하면 변경할 수 없는 정적인 쿼리다.
-  - **애플리케이션 로딩시점에 JPQL 문법을 체크**하고 미리 파싱해 둔다. 따라서 **오류를 빨리 확인**할 수 있고，사용하는 시점에는 **파싱된 결과를 재사용**하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 **데이터베이스의 조회 성능 최적화에도 도움**이 된다.
+  - **애플리케이션 로딩시점에 JPQL 문법을 체크**하고 미리 파싱해 둔다. 따라서 **오류를 빨리 확인**할 수 있고, 사용하는 시점에는 **파싱된 결과를 재사용**하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 **데이터베이스의 조회 성능 최적화에도 도움**이 된다. [https://12bme.tistory.com/73](쿼리캐시)
 
 `@NamedQuery` `@NamedQueries`
 ```JAVA
@@ -973,8 +972,7 @@ List<Member> resultList = em.createNamedQuery("Member.findByUsername", Member.cl
 public @interface NamedQuery {
    String name (); //Named 쿼리 이름 (필수)
    String query () ; //JPQL 정의 (필수)
-   LockModeType lockMode () default NONE; //쿼리 실행 시 락모드를
-   //설정할 수 있다.
+   LockModeType lockMode () default NONE; //쿼리 실행 시 락모드를 설정할 수 있다.
    QueryHint [ ] hints () default {}; //JPA 구현체에 쿼리 힌트를 줄 수 있다.
 }
 ```
