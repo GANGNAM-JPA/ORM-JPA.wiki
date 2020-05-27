@@ -472,24 +472,24 @@ SELECT m FROM Member m JOIN FETCH m.team
 #### 페치 조인의 특징과 한계
 - 특징
   - 페치 조인은 글로벌 로딩 전략보다 우선한다(`@0neToMany(fetch = FetchType.LAZY)` //글로벌 로딩 전략)
+    - SELECT t FROM Team t JOIN FETCH t.member
   - 글로벌 로딩 전략을 지연 로딩으로 설정해도 JPQL에서 페치 조인을 사용하면 페치 조인을 적용해서 함께 조회
   - 따라서 기본적으로 지연 로딩을 사용하고, 경우에 따라 EAGER로딩이 필요할 경우, 최적화를 위해 페치 조인을 적용하는 것이 효과적
 - 한계
-  - 페치 조인 대상에는 별칭을 줄 수 없다. 따라서 SELECT, WHERE 절，서브 쿼리에 페치 조인 대상을 사용할 수 없다. (하이버네이트는 지원) 예를들어, 위 페치조인대상인 팀의 컬럼으로 where절에서 사용불가.
+  - 페치 조인 대상에는 별칭을 줄 수 없다. 따라서 SELECT, WHERE 절, 서브 쿼리에 페치 조인 대상을 사용할 수 없다. (하이버네이트는 지원) 예를들어, 위 페치조인대상인 팀의 컬럼으로 where절에서 사용불가.
   - 둘 이상의 컬렉션을 페치할 수 없다. 카테시안 곱이 만들어지므로 주의. 
   - 컬렉션을 페치 조인하면 페이징 API（setFirstResult, setMaxResults）를 사용할 수 없다. 컬렉션(일대다)이 아닌 단일 값 연관 필드（일대일，다대일）들은 페치 조인을 사용해도 페이징 API를 사용할 수 있다.
 
 #### 페치조인 정리
 - 페치 조인은 실무에서 자주 사용 
 - 객체 그래프를 유지할 때 사용하면 효과적. 멤버->팀.
-- 여러 테이블을 조인해서 엔티티가 가진 모양이 아닌 전혀 다른 결과를 내야 하다면 억지로 페치 조인을 사용하기보다는 여러 테이블에서 필요한 필드들만 조회해서 DTO로 반환하는 것이 더 효과적일 수 있다.
+- 그리고 여러 테이블을 조인해서 엔티티가 가진 모양이 아닌 전혀 다른 결과를 내야 하다면, 억지로 페치 조인을 사용하기보다는 여러 테이블에서 필요한 필드들만 조회해서 DTO로 반환하는 것이 더 효과적일 수 있다.
 
 
-★★★★★★★★★★★★★★★★★★
 ## 10.2.8 경로표현식 - JPQL 
 - JPQL에서 사용하는 경로 표현식을 알아보고 경로 표현식을 통한 묵시적 조인도 알아보자.
 - 경로 표현식이라는 것은 .(점)을 찍어 객체 그래프를 탐색하는 것
-- m.username, m.team, m.orders, t.name이 경로 표현식
+- m.username, m.team, m.orders, t.name 
 ```SQL
 SELECT m.username
 FROM Member m
@@ -500,8 +500,8 @@ WHERE t.name = '팀A'
 경로 표현식을 이해하려면 우선 다음 용어들을 알아야 한다. 
 - 상태필드: 단순히 값을 저장하는 필드
 - 연관필드: 객체 사이의 연관관계를 맺기 위해 사용하는 필드, 임베디드 타입 포함
-  - 단일 값 연관 필드: @ManyToOne, @OneToOne, 대상이 엔티티
-  - 컬렉션 값 연관 필드: @OneToMany, @ManyToMany, 대상이 컬렉션
+  - 단일 값 연관 필드: @ManyToOne, @OneToOne ->  대상이 엔티티
+  - 컬렉션 값 연관 필드: @OneToMany, @ManyToMany -> 대상이 컬렉션
 
 ```JAVA
 @Entity
@@ -531,21 +531,20 @@ SELECT m FROM Member m JOIN m.team t
 2. 묵시적 조인 - 경로 표현식에 의해 묵시적으로 조인이 일어나는 것，내부 조인(INNER JOIN)만 할 수 있다.
 SELECT m.team FROM Member m
 ```
-###  상태 필드 경로탐색 
+###  상태 필드 경로 탐색 
 ```SQL
 JPQL - 상태 필드 경로
 SELECT m.username, m.age FROM Member m
 SQL - 상태 필드 경로
 SELECT m.name, m.age FROM Member m
 ```
-###  단일 값 연관 경로 
+###  단일 값 연관 경로 탐색
 ```sql
 //JPQL - 단일 값 연관 경로
 SELECT o.member FROM Order o -- order:member N:1
 //SQL - 단일 값 연관 경로
 SELECT m.* FROM Orders o INNER JOIN Member m on o.member_id = m.id
 ```
-354p UML 참고하기
 
 - **주문** 중에서 **상품명**이 'productA'고 **배송지**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
@@ -556,14 +555,18 @@ WHERE o.product.name = 'productA' and o.address.city = 'JINJU'
 - 문제 - 위에는 명시적일까? 묵시적걸까?
 - 문제 - 위 쿼리는 몇번의 조인이 일어날까?
 
-실행된 SQL
+<br />
+
 ```sql
+실행된 SQL
 SELECT t.*
-FROM Orders o
-INNER JOIN Member m ON o.member_id=m.id
-INNER JOIN Team t ON m.team_id=t.id
-INNER JOIN Product p ON o.product_id=p.id
-WHERE p.name='productA' AND o.city='JINJU'
+FROM 
+   Orders o
+   INNER JOIN Member m ON o.member_id=m.id
+   INNER JOIN Team t ON m.team_id=t.id
+   INNER JOIN Product p ON o.product_id=p.id
+WHERE 
+   p.name='productA' AND o.city='JINJU'
 ```
 
 ### 컬렉션 값 연관 경로 탐색
@@ -586,18 +589,20 @@ SELECT t.members.size FROM Team t
 ### 묵시적 조인 시 주의사항
 경로 탐색을 사용하면 묵시적 조인이 발생해서 SQL에서 내부 조인이 일어난다.
 1. 항상 내부 조인이다. `SELECT t.members FROM Team t` 에서 '팀1'에 멤버가 없으면 결과에서 제외됨.
-2. 컬렉션은 경로 탐색의 끝이다. 컬렉션에서 경로 탐색을 하려면 명시적으로 조인해서 별칭을 얻어야 한다.
-3. 경로 탐색은 주로 SELECT, WHERE 절 (다른 곳에서도 사용됨)에서 사용하지만 묵시적 조인으로 인해 SQL의 FROM 절에 영향을 준다.
+2. 컬렉션은 경로 탐색의 끝이다. 컬렉션에서 경로 탐색을 하려면 **명시적으로 조인**해서 별칭을 얻어야 한다.
+3. 경로 탐색은 주로 SELECT, WHERE 절 (다른 곳에서도 사용됨)에서 사용하지만 묵시적 조인으로 인해 SQL의 FROM 절에 영향을 준다. JPQL->SQL, FROM 절에 조인테이블이 자동으로 추가된다는 말.
 
 결론, **단순하고 성능에 이슈가 없으면** 크게 문제가 안 되지만 성능이 중요하면 분석하기 쉽도록 묵시적 조인보다는 **명시적 조인을 사용하자.**
 
 ## 10.2.9 서브 쿼리 - JPQL 
-실습 위주로 해야지..
 - JPQL도 SQL처럼 서브 쿼리를 지원
 - WHERE, HAVING 절에서만 사용 O, 
 - SELECT, FROM 절에서는 사용 X
-```sql
+
+<br />
+
 나이가 평균보다 많은 회원 찾는 쿼리 
+```sql
 SELECT m FROM Member m
 WHERE m.age > (SELECT avg(m2.age) FROM Member m2)
 ```
