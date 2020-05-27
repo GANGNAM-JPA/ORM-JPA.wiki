@@ -120,14 +120,14 @@ for (Object o : resultList) {
 ## 10.2.2 파라미터 바인딩 - JPQL 
 
 ```java
-// 이름 기준파라미터
+// 이름 기준 파라미터
 String usernameParam = "User1";
 TypedQuery<Member> query =
       em.createQuery("SELECT m FROM Member m where m.username = :username", Member.class);
 query.setParameter("username", usernameParam);
 List<Member> resultList = query.getResultList();
 
-// 위치 기준파라미터
+// 위치 기준 파라미터
 List<Member> members =
    em.createQuery("SELECT m FROM Member m where m.username = ?1", Member.class)
    .setParameter(1, usernameParam)
@@ -288,9 +288,9 @@ query.getResultList();
 select
    COUNT(m) , //회원수
    SUM(m.age), //나이합
-   AVG(m.age), //의롸01
-   MAX(m.age), //최대 나이
-   MIN(m.age) //최소 나이
+   AVG(m.age), //평균나이
+   MAX(m.age), //최대나이
+   MIN(m.age) //최소나이
 from Member m
 from Member m
 
@@ -300,7 +300,7 @@ from Member m
 - COUNT(m) 
 
 2. 아래와 같은 함수가 사용될수 있을까? 
-//주문테이블 주문날짜 컬
+//주문테이블 주문날짜 컬럼 
 - AVG(ORDERS.orderdate) 
 - MAX(ORDERS.orderdate) 
 ```
@@ -314,8 +314,14 @@ from Member m
 
 #### 참고사항
 - NULL 값은 무시하므로 통계에 잡히지 않는다(DISTINCT가 정의되어 있어도 무시된다).
+  - age 컬럼: 10 11 NULL 12 13
+  - COUNT( DISTINCT age ) 
+  - SUM( age )
 - 만약 값이 없는데 SUM, AVG, MAX, MIN 함수를 사용하면 NULL 값이 된다. 단, COUNT는 0이 된다.
+  - age 컬럼: NULL NULL NULL NULL 
+  - COUNT( DISTINCT age ) 
 - DISTINCT를 COUNT에서 사용할 때 임베디드 타입은 지원하지 않는다.
+  - SELECT COUNT( DISTINCT( o.address ) ) FROM ORDER o
 
 #### GROUP BY, HAVING
 팀테이블
@@ -372,14 +378,41 @@ ORDER BY ent
 ## 10.2.6 JPQL 조인 - JPQL 
 ```sql
 1. 내부조인 
-SELECT m FRCM Member m INNER JOIN m. team t WHERE t.name = :teamName
+SELECT m FROM Member m [INNER] JOIN m.team t WHERE t.name = :teamName
+// -> 특징 연관 필드를 사용. m.team 
+// -> FROM Member m JOIN Team t // 조인 오류!
+// 회원이 가지고 있는 연관 필드로 팀과 조인
+```
+```sql
 2. 외부조인
 SELECT m FROM Member m LEFT [OUTER] JOIN m.team t
-3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
-SELECT t, m FROM Team t LEFT JOIN t.members m --일대다
-4. 세타조인
-SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
+
+// 실행된 SQL
+SELECT
+   M.ID AS ID,
+   M.AGE AS AGE,
+   M.TEAM_ID AS TEAM_ID,
+   M.NAME AS NAME
+FROM
+   MEMBER M LEFT OUTER JOIN TEAM T ON M.TEAM_ID=T.ID
+WHERE
+   T.NAME=?
 ```
+```sql
+3. 컬렉션조인 - 일대다 관계, 다대다 관계 조인
+SELECT t, m FROM Team t LEFT [OUTER] JOIN t.members m --일대다
+// 컬렉션을 사용하는 곳에 조인
+// TypeQuery 사용불가 -> 엔티티 두개로 타입이 달라
+```
+```sql
+4. 세타조인
+SELECT count(m) FROM Member m, Team t WHERE m.username = t.name 
+// 내부조인중 하나
+// WHERE절을 사용
+// 전혀 관계없는 엔티티도 조인 가능. 멤버이름-팀이름.
+```
+```sql
+[http://jidum.com/jidums/view.do?jidumId=166](조인)
 [세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
 ```java
 String teamName = "팀A";
