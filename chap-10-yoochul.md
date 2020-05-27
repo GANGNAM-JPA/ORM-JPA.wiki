@@ -601,15 +601,15 @@ SELECT t.members.size FROM Team t
 
 <br />
 
-나이가 평균보다 많은 회원 찾는 쿼리 
+문제 - 나이가 평균보다 많은 회원 찾기. 서브쿼리사용.
 ```sql
 SELECT m FROM Member m
 WHERE m.age > (SELECT avg(m2.age) FROM Member m2)
 ```
-한 건이라도 주문한 고객을 찾는 쿼리 
+문제 - 한 건이라도 주문한 고객을 찾기. 서브쿼리사용.
 ```sql
 SELECT m FROM Member m
-WHERE (SELECT FROM (o) from Order o WHERE m = o.member) > 0
+WHERE (SELECT COUNT(o) from Order o WHERE m = o.member) > 0
 
 -- size 기능 활용하면 위와 동일한 결과
 SELECT m FROM Member m
@@ -620,11 +620,12 @@ WHERE m.orders.size > 0
   - {ALL | ANY | SOME} (subquery)
   - [NOT] IN (subquery)
 
+생략  <br/>
 문제 - 팀A 소속인 회원  <br/>
 요구 - 서브쿼리 사용하고 EXISTS 사용
 ```sql
 SELECT m FROM Member m
-WHERE EXISTS (SELECT t FROM  m.team t WHERE t.name = '팀A*)
+WHERE EXISTS (SELECT t FROM  m.team t WHERE t.name = '팀A')
 ```
 
 문제 - 전체 상품 각각의 재고보다 주문량이 많은 주문들 <br/>
@@ -641,7 +642,7 @@ SELECT m FROM Member m
 WHERE m.team = ANY (SELECT t FROM Team t)
 ```
 
-문제 - 20세 이상을 보유한 팀 <br/>
+문제 - 20세 이상 회원을 보유한 팀 <br/>
 요구 - 서브쿼리 사용하고 IN 사용
 ```sql
 SELECT t FROM Team t
@@ -649,17 +650,19 @@ WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
 ```
 
 ## 10.2.10 조건식 - JPQL 
-너무이론이라 책참고하기.
+너무이론 책참고하기.
 
-문제 - WHERE절의 like 조건에서 '회원%'는 회원1, 회원ABC같은 것을 찾아낸다. 그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
+문제 - WHERE절의 like 조건에서 '회원%'는 회원1, 회원ABC같은 것을 찾아낸다. <br />
+그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
 ```sql
 
 WHERE m.username LIKE '회원\%' ESCAPE '\'
 ```
 ### 컬렉션식
 - 컬렉션 식은 컬렉션에만 사용하는 특별한 기능이다.
-문제 - 주문이 하나라도 있는 회원 조회 
 ```SQL
+//주문이 하나라도 있는 회원 조회 
+
 // JPQL 
 // empty는 빈컬렉션 비교식 
 SELECT m FROM Member m
@@ -695,7 +698,7 @@ WHERE :memberParam member of t.members
 - 문자함수: CONCAT, LOWER, UPPER, LENGTH, SUBSTRING, TRIM, LOCATE <br />
 아래의 값은 어떻게 나올까?
 ```SQL
-SUBSTRING('ABCDEF', 2,3) = 답은?
+SUBSTRING('001225-1111111', 2,4) = 답은? 무슨의미?
 TRIM(' ABC ')  = 답은?
 LOCATE('DE', 'ABCDEFG') = 답은?
 ```
