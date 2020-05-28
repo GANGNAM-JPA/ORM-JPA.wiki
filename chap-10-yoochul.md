@@ -321,14 +321,14 @@ from Member m
   - SELECT COUNT( DISTINCT( o.address ) ) FROM ORDER o
 
 #### GROUP BY, HAVING, ORDER BY
-- 팀테이블
+팀테이블
 |id|team_name|
 |-|-|
 |1|팀1|
 |2|팀2|
 |3|팀3|
 
-- 멤버 테이블
+멤버 테이블
 |id|name|age|team_id|
 |-|-|-|-|
 |1|멤버1|5|1|
