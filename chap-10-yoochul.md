@@ -131,7 +131,7 @@ List<Member> members =
 ```
 - 저자에 따르면, 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확하다. 
 
-```
+```java
 //SQL 인젝션 공격 대응책
 dangerousCode = "select m from Member m where m.username = '" + usernameParam + "'";
 ```
