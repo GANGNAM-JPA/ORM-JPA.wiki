@@ -622,7 +622,7 @@ SELECT o FROM Order o
 WHERE o.orderAmount > ALL (SELECT p.stockAmount FROM Product p)
 ```
 
-문제 - 어떤 팀이든 팀에 소속된 회원 <br/>
+문제 - 어떤 팀에든 소속된 회원 <br/>
 요구 - 서브쿼리 사용하고 ALL, ANY, SOME 중 하나 사용
 ```sql
 SELECT m FROM Member m
@@ -643,7 +643,7 @@ WHERE t IN (SELECT t2 From Team t2 JOIN t2.members m2 WHERE m2.age >= 20)
 그럼 '회원%'와 같이 회원+특수문자는 어떻게 찾을까?
 ```sql
 
-WHERE m.username LIKE '회원\%' ESCAPE '\'
+WHERE m.username LIKE ?????? 
 ```
 ### 컬렉션식
 - 컬렉션 식은 컬렉션에만 사용하는 특별한 기능이다.
@@ -702,7 +702,7 @@ FROM Member
 #### CASE 식
 
 ```SQL
-멤버의 나이가 10세 이하면 '학생요금' 60세 이상이면 '경로요금'
+//멤버의 나이가 10세 이하면 '학생요금' 60세 이상이면 '경로요금'
 1. 기본 CASE
 SELECT 
    CASE WHEN m.age <= 10 THEN '학생요금'
@@ -711,7 +711,7 @@ SELECT
    END
 FROM Member m
 
-팀A일 경우 인센티브 110, 팀B일 경우 120, 이외에는 105
+//팀A일 경우 인센티브 110, 팀B일 경우 120, 이외에는 105
 2. 심플 CASE
 SELECT 
    CASE t.name
@@ -721,11 +721,11 @@ SELECT
    END
 FROM Team t
 
-멤버의 이름값이 NULL이면 '이름 없는 회원'을 반환 
+//멤버의 이름값이 NULL이면 '이름 없는 회원'을 반환 
 3. COALEASCE
 SELECT COALESCE(m.username, '이름 없는 회원') FROM Member m
 
-관리자면 NULL을 반환하고 나머지는 본인의 이름 반환 
+//관리자면 NULL을 반환하고 나머지는 본인의 이름 반환 
 4. NULLIF
 SELECT NULLIF(m.username, '관리자') FROM Member m
 ```
@@ -799,6 +799,7 @@ where i.DTYPE='B' AND i.author='kim'
   - function_invocation::= FUNCTION(function_name {, function_arg}*) <br />
 - 예:
   - SELECT function('group_concat', i.name) FROM Item i
+<br />
 [https://thorben-janssen.com/database-functions/](사용자 정의 함수 참고)
 ```sql
 // calculate 덧셈 함수
@@ -842,10 +843,9 @@ SELECT group_concat(i.name) FROM Item i
 - JPA 표준은 ''을 길이 0인 EmptyString으로 정했지만, 데이터베이스에 따라 ''를 NULL로 사용하는 데이터베이스도 있으므로 확인하고 사용하자. 
 - NULL 정의
   - NULL과의 모든 수학적 계산 결과는 NULL
-  - Null == Null은 알 수 없는 값
   - Null is Null은 참
 
-JPA 표준 명세는 NULL(U) 값과 TRUE(T), FALSE(F)의 논리 계산을 다음과 같이 정의
+JPA 표준 명세는 NULL(U) 값과 TRUE(T), FALSE(F)의 **논리 계산**을 다음과 같이 정의
 나중에 자세히 알아보기 
 ```SQL
 SELECT m FROM Member m
@@ -867,7 +867,7 @@ WHERE 조건1 [AND/OR/NOT] 조건2
 |F|T|F|U|
 |U|T|U|U|
 
-**NOT**=1
+**NOT**
 
 |NOT|| 
 |-|-|
@@ -880,7 +880,7 @@ WHERE 조건1 [AND/OR/NOT] 조건2
 JPQL에서 엔티티 객체를 직접 사용하면 SQL에서는 해당 엔티티의 기본 키값을 사용한다
 ```SQL
 // 쿼리 방법 2가지
-SELECT count (m. id) FROM Member m //기본키값 사용
+SELECT count (m.id) FROM Member m //기본키값 사용
 SELECT count (m) FROM  Member m //엔티티 자체 사용
 
 // 위 둘다 같은 쿼리 
@@ -900,7 +900,7 @@ SELECT m.* FROM Member m WHERE m.id=?
 ### 외래키값
 ```JAVA
 // 외래 키 대신에 엔티티를 직접 사용
-Team team = em.find(Team.class, 1L);
+Team team = em.find(Team.class, 1L); //여기 팀에 소속된 회원을 가져와라.
 String qlString = "SELECT m FROM Member m WHERE m.team = :team";
 List resultList = em.createQuery(qlString)
                   .setParameter("team", team)
@@ -917,7 +917,7 @@ SELECT m.* from Member m WHERE m.team_id=?
 JPQL 쿼리는 크게 동적 쿼리와 정적 쿼리로 나뉜다.
 - **동적쿼리**
   - em.createQuery("select..") 처럼 JPQL을 문자로 완성해서 직접 넘기는 것을 동적 쿼리라 한다. 
-  - 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다. (무슨말?)
+  - 런타임에 특정 조건에 따라 JPQL을 동적으로 구성할 수 있다. (이해x)
 - **정적쿼리** = Named 쿼리
   - 미리 정의한 쿼리에 이름을 부여해서 필요할 때 사용한다. 한 번 정의하면 변경할 수 없는 정적인 쿼리다.
   - **애플리케이션 로딩시점에 JPQL 문법을 체크**하고 미리 파싱해 둔다. 따라서 **오류를 빨리 확인**할 수 있고, 사용하는 시점에는 **파싱된 결과를 재사용**하므로 성능상 이점도 있다. 그리고 Named 쿼리는 변하지 않는 정적 SQL이 생성되므로 **데이터베이스의 조회 성능 최적화에도 도움**이 된다. [https://12bme.tistory.com/73](쿼리캐시)
@@ -937,7 +937,7 @@ public class Member {
 @Entity
 @NamedQueries({
    @NamedQuery(
-      name = "Member.findByUsername",
+      name = "Member.findByUsername", // 엔티티이름주기. 충돌을 방지
       query="SELECT m FROM  Member m WHERE m.username = :username"),
    @NamedQuery(
       name = "Member.count",
