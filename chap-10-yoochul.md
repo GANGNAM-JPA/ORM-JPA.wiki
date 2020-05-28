@@ -133,7 +133,7 @@ List<Member> members =
 
 ```java
 //SQL 인젝션 공격 대응책
-dangerousCode = "select m from Member m where m.username = '" + usernameParam + "'";
+dangerousCode = em.createQuery("select m from Member m where m.username = '" + usernameParam + "'");
 ```
 
 ## 10.2.3  프로젝션 - JPQL 
@@ -147,7 +147,7 @@ dangerousCode = "select m from Member m where m.username = '" + usernameParam + 
 SELECT m FROM Member m //회원
 SELECT m.team FROM Member m //팀
 ```
-#### 엠비디드 
+#### 임베디드 
 - 임베디드 타입은 엔티티 타입이 아닌 값 타입
 - 영속성 컨텍스트에서 관리 X
 - 조회의 시작점이 될 수 없다는 제약
@@ -311,65 +311,48 @@ from Member m
 
 #### 참고사항
 - NULL 값은 무시하므로 통계에 잡히지 않는다(DISTINCT가 정의되어 있어도 무시된다).
-  - age 컬럼: 10 11 NULL 12 13
+  - age 컬럼: 10 11 NULL 11 13
   - COUNT( DISTINCT age ) 
   - SUM( age )
 - 만약 값이 없는데 SUM, AVG, MAX, MIN 함수를 사용하면 NULL 값이 된다. 단, COUNT는 0이 된다.
   - age 컬럼: NULL NULL NULL NULL 
-  - COUNT( DISTINCT age ) 
+  - COUNT( age ) 
 - DISTINCT를 COUNT에서 사용할 때 임베디드 타입은 지원하지 않는다.
   - SELECT COUNT( DISTINCT( o.address ) ) FROM ORDER o
 
-#### GROUP BY, HAVING
-팀테이블
+#### GROUP BY, HAVING, ORDER BY
+- 팀테이블
 |id|team_name|
 |-|-|
 |1|팀1|
 |2|팀2|
 |3|팀3|
 
-멤버 테이블
+- 멤버 테이블
 |id|name|age|team_id|
 |-|-|-|-|
-|1|멤버1|11|1|
-|2|멤버2|12|2|
-|3|멤버3|13|3|
-|4|멤버4|14|1|
-|5|멤버5|15|2|
-|6|멤버6|16|3|
+|1|멤버1|5|1|
+|2|멤버2|10|1|
+|3|멤버3|20|2|
+|4|멤버4|20|2|
+|5|멤버5|30|3|
+|6|멤버6|30|3|
+|7|멤버7|30|3|
 
-- 팀 이름을 기준으로 그룹별로 묶어서 통계
+- 팀 이름을 기준으로 그룹별로 묶고 팀안에 있는 회원들의 평균나이가 10살 이상인 사람만 통계
 ```sql
-SELECT t.name, COUNT(m.age), SUM(m.age), AVG(m.age), MAX(m.age), MIN(m.age)
-FROM Member m LEFT JOIN m.team t
-GROUP BY t.name
-// 결과
-// 팀1, 2, 11+14, 12.5, 14, 11
-// 팀2, 2, 12+15, 13.5, 15, 12
-// 팀3, 2, 13+16, 14.5, 16, 13
-```
-- 그룹별 통계 데이터 중에서 평균나이가 10살 이상인 그룹을 조회
-```sql
-SELECT t.name, COUNT( m.age ), SUM( m.age ), AVG( m.age ), MAX( m.age ), MIN(m.age)
+SELECT t.name, COUNT( m ) as cnt
 FROM 
    Member m LEFT JOIN m.team t
 GROUP BY t.name
 HAVING AVG(m.age) >= 10
-// 나이가 모두 10살 위이므로 위와 동일
+ORDER BY cnt DESC 
+// 결과
+// 팀3, 3
+// 팀2, 2
 ```
 - 통계쿼리는 보통 전체 데이터를 기준으로 처리하므로 실시간으로 사용하기엔 부담
 - 사용자가 적은 새벽에 통계 쿼리를 실행
-
-#### ORDER BY
-- 결과를 정렬
-```sql
-SELECT t.name, COUNT(m.age) as ent
-FROM 
-   Member m LEFT JOIN m.team t
-GROUP BY t.name
-ORDER BY ent
-```
-
 
 ## 10.2.6 JPQL 조인 - JPQL 
 팀테이블
@@ -393,10 +376,9 @@ ORDER BY ent
 
 ```sql
 1. 내부조인 
-SELECT m FROM Member m [INNER] JOIN m.team t WHERE t.name = :teamName
-// -> 특징, 연관 필드를 사용. m.team 
+SELECT m FROM Member m [INNER] JOIN m.team t 
+// -> 특징, 회원이 가지고 있는 연관 필드를 사용. m.team 
 // -> FROM Member m JOIN Team t // 조인 오류!
-// 회원이 가지고 있는 연관 필드로 팀과 조인
 
 //실행된 SQL
 SELECT
@@ -413,10 +395,10 @@ WHERE
 |id|name|age|team_id|id|team_name|
 |-|-|-|-|-|-|
 |1|멤버1|11|1|1|팀1|
-|2|멤버2|12|2|2|팀2|
-|3|멤버3|13|3|3|팀3|
-|4|멤버4|14|1|1|팀1|
-|5|멤버5|15|2|2|팀2|
+|2|멤버2|12|1|1|팀1|
+|3|멤버3|13|2|2|팀2|
+|4|멤버4|14|2|2|팀2|
+|5|멤버5|15|3|3|팀3|
 |6|멤버6|16|3|3|팀3|
 
 ```sql
@@ -437,10 +419,10 @@ WHERE
 |id|name|age|team_id|id|team_name|
 |-|-|-|-|-|-|
 |1|멤버1|11|1|1|팀1|
-|2|멤버2|12|2|2|팀2|
-|3|멤버3|13|3|3|팀3|
-|4|멤버4|14|1|1|팀1|
-|5|멤버5|15|2|2|팀2|
+|2|멤버2|12|1|1|팀1|
+|3|멤버3|13|2|2|팀2|
+|4|멤버4|14|2|2|팀2|
+|5|멤버5|15|3|3|팀3|
 |6|멤버6|16|3|3|팀3|
 |7|멤버7|17|NULL|NULL|NULL|
 
