@@ -800,7 +800,9 @@ where i.DTYPE='B' AND i.author='kim'
 - 예:
   - SELECT function('group_concat', i.name) FROM Item i
 <br />
+
 [https://thorben-janssen.com/database-functions/](사용자 정의 함수 참고)
+
 ```sql
 // calculate 덧셈 함수
 CREATE OR REPLACE FUNCTION calculate(
