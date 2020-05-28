@@ -444,15 +444,6 @@ SELECT count(m) FROM Member m, Team t WHERE m.username = t.name
 [http://jidum.com/jidums/view.do?jidumId=166](조인)
 [세타조인](http://dblab.duksung.ac.kr/mssql/%EC%98%88%EC%A0%9C%EC%86%8C%EC%8A%A4/CHAP2.pdf)  
 
-```java
-String teamName = "팀A";
-String query = "여기 원하는 조인 쿼리를 넣는다." 
-                     + "WHERE t.name = :teamName";
-List<Member> members = em.createQuery(query, Member.class)
-                        .setParameter("teamName", teamName)
-                        .getResultList();
-
-```
 - JPA 2.1 부터 조인시 ON 절 지원.
 ```sql
 SELECT m,t FROM Member m LEFT JOIN m.team t ON t.name = 'A'
@@ -545,15 +536,17 @@ SELECT o.member FROM Order o -- order:member N:1
 SELECT m.* FROM Orders o INNER JOIN Member m on o.member_id = m.id
 ```
 
-- **주문** 중에서 **상품명**이 'productA'고 **배송지(도시)**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
+- **주문** 중에서 **상품명**이 'productA'고 **배송지 도시**가 'JINJU'인 회원이 소속된 팀을 조회해보자.
 ```sql
 SELECT o.member.team
 FROM Order o
 WHERE o.product.name = 'productA' and o.address.city = 'JINJU'
 ```
 - 문제 - 위에는 명시적일까? 묵시적걸까?
-- 문제 - 위 쿼리는 몇번의 조인이 일어날까?
+- 문제 - 위 쿼리는 몇번의 조인이 일어날까
 
+<br />
+<br />
 <br />
 
 ```sql
@@ -580,14 +573,9 @@ SELECT t.members.username FROM Team t //실패
 //별칭을 얻은 뒤 부터 탐색 다시 가능 
 SELECT  m.username FROM Team t JOIN t.members m
 ```
-- size라는 특별한 기능을 사용 가능 
-```sql
-이런 기능이 있다
-SELECT t.members.size FROM Team t
-```
+
 ### 묵시적 조인 시 주의사항
-경로 탐색을 사용하면 묵시적 조인이 발생해서 SQL에서 내부 조인이 일어난다.
-1. 항상 내부 조인이다. `SELECT t.members FROM Team t` 에서 '팀1'에 멤버가 없으면 결과에서 제외됨.
+1. 경로 탐색을 사용하면 묵시적 조인이 발생해서, 항상 내부 조인이다. 
 2. 컬렉션은 경로 탐색의 끝이다. 컬렉션에서 경로 탐색을 하려면 **명시적으로 조인**해서 별칭을 얻어야 한다.
 3. 경로 탐색은 주로 SELECT, WHERE 절 (다른 곳에서도 사용됨)에서 사용하지만 묵시적 조인으로 인해 SQL의 FROM 절에 영향을 준다. JPQL->SQL, FROM 절에 조인테이블이 자동으로 추가된다는 말.
 
