@@ -15,7 +15,7 @@
 
 ### 객체지향 쿼리 종류 
 1. JPQL
-  + 엔티티 객체를 조회하는 객체지향 쿼리
+  + 엔티티 객체를 조회하는 객체지향 쿼리, 즉, 테이블을 대상으로 쿼리하는 것이 아니라 엔티티 객체를 대상으로 쿼리한다.
   + JPQL은 SQL을 추상화해서 특정 데이터베이스에 의존 X
   + 엔티티 직접 조회, 묵시적 조인, 다형성 지원으로 SQL보다 코드가 간결
 2. Criteria
@@ -70,15 +70,11 @@ List<Member> resultList =
   - 주문에 제품 한종류만 담을 수 있고, 한종류 제품 여러개 주문에 들어간다. JPQL 이해목적으로 단순화.
 
 
-### 시작하기 전에 JPQL의 특징 정리
-- 객체지향 쿼리이기 때문에, 테이블을 대상으로 쿼리하는 것이 아니라 엔티티 객체를 대상으로 쿼리한다.
-- SQL을 추상화해서 특정 데이터베이스 SQL에 의존하지 않는다.
-
 ## 10.2.1 기본 문법과 쿼리 API - JPQL 
 - INSERT문만 은 없다. persist() 사용.
 - JPQL에서 UPDATE, DELETE = 벌크 연산, 10.6절에서 설명
 - 대소문자 구분, 다만,  SELECT, FROM, AS 같은 JPQL 키워드는 대소문자를 구분 X
-- 클래스 명이 아니라 엔티티명. 예, Member.
+- 클래스 명이 아니라 엔티티명. 예, @Entity
 - JPQL은 별칭을 필수(Alias=Identification variable)
 
 ```sql
@@ -131,12 +127,14 @@ List<Member> resultList = query.getResultList();
 List<Member> members =
    em.createQuery("SELECT m FROM Member m where m.username = ?1", Member.class)
    .setParameter(1, usernameParam)
-   .getResultList();
+   .getResultList();=
 ```
 - 저자에 따르면, 이름 기준 파라미터 바인딩 방식을 사용하는 것이 더 명확하다. 
-- SQL 인젝션 공격 대응책
-  - 위험코드 "select m from Member m where m.username = '" + usernameParam + "'"
 
+```
+//SQL 인젝션 공격 대응책
+dangerousCode = "select m from Member m where m.username = '" + usernameParam + "'";
+```
 
 ## 10.2.3  프로젝션 - JPQL 
 - 조회할 대상을 지정하는 것
