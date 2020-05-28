@@ -203,7 +203,7 @@ public class Member {
 
 ## 임베디드 타입과 null
 
-임베디드 타입이 null이면 메ㅐ핑한 컬럼 값은 모두 null이 된다.
+임베디드 타입이 null이면 매핑한 컬럼 값은 모두 null이 된다.
 
 ```java
     member.setAddress(null);
