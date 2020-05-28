@@ -367,10 +367,10 @@ ORDER BY cnt DESC
 |id|name|age|team_id|
 |-|-|-|-|
 |1|멤버1|11|1|
-|2|멤버2|12|2|
-|3|멤버3|13|3|
-|4|멤버4|14|1|
-|5|멤버5|15|2|
+|2|멤버2|12|1|
+|3|멤버3|13|2|
+|4|멤버4|14|2|
+|5|멤버5|15|3|
 |6|멤버6|16|3|
 |7|멤버7|17|NULL|
 
@@ -387,7 +387,7 @@ SELECT
    M.TEAM_ID AS TEAM_ID,
    M.NAME AS NAME
 FROM
-   MEMBER M INNER JOIN TEAM T ON M.TEAM_ID=T.ID
+   MEMBER M INNER JOIN TEAM T
 WHERE
    T.NAME=?
 ```
