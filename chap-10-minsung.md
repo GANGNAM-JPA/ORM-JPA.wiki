@@ -344,7 +344,7 @@
 ### **10.5.5 스토어드 프로시저(JPA 2.1)**
 #### 스토어드 프로시저 사용
 + em.createStoredProcedureQuery() 메소드에 사용할 스토어드 프로시저 이름을 입력
-+ registerSotredProcedureParameter() 메소드를 사용해서 프로시저에서 사용할 파라미터를 순서, 타입, 파라미터 모드 순으로 정의
++ registerStoredProcedureParameter() 메소드를 사용해서 프로시저에서 사용할 파라미터를 순서, 타입, 파라미터 모드 순으로 정의
 + ParameterMode는 IN, INOUT, OUT, REF_CURSOR가 있다
 + 파라미터에 순서 대신 이름 사용도 가능
 
