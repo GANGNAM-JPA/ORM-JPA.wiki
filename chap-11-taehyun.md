@@ -42,3 +42,6 @@ ModelAttribute로 넘어온 Entity는 준영속 상태인데, 이를 처리하�
 - 병합 사용
   - 식별자 값으로 영속 엔티티를 조회, 준영속 상태의 값을 채워 넣음
   - 모든 속성이 변경
+
+예제 코드
+https://github.com/ddd4117/jpa-study
