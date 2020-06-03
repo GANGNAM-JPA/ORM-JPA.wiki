@@ -28,3 +28,4 @@ Welcome to the ORM-JPA wiki!
 
 ## 7주차
 * [[chapter 10] 객체지향 쿼리 언어2 @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-10-2)
+* [[chapter 11] 웹 애플리케이션 제작 @taehyun](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-11)
