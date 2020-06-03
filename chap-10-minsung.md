@@ -318,7 +318,7 @@
   ```
   
 ### **10.5.3 네이티브 SQL XML에 정의**
-+ XML에 정의할 때는 순서대로 <named-native-query>를 먼저 정의하고 <sql-result-set-mapping>을 정의해야 한다
++ XML에 정의할 때는 순서대로 `<named-native-query>`를 먼저 정의하고 `<sql-result-set-mapping>`을 정의해야 한다
 + 네이티브 SQL의 쿼리들은 대체로 복잡하고 라인수가 많아 XML을 사용하는 것이 편리하다
 ``` xml
   <entity-mappings ...>
