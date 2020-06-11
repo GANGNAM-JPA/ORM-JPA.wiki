@@ -36,7 +36,7 @@ Public class ItemRepository {
 
 스프링 데이터 jpa는 스프링 프레임워크에서 jpa를 편리하게 사용할 수 있도록 지원하는 프로젝트다.
 
-이 프로젝트는 데이터 접근 계층을 개발할 때 지루하게 반복되는 crud 문제를 해결했다.  Curd처리를 위해 공통된 인터페이스를 제공한다. 그리고 레포지토리를 개발할 때 인터페이스만 작성하면 실행 시점에 jpa가 동적으로 구현 객체를 생성해 주입해준다. **따라서 데이터 접근 계층을 개발할 대 구현 클래스 없이 인터페이스만 작성해도 개발을 완료할 수 있다**
+이 프로젝트는 데이터 접근 계층을 개발할 때 지루하게 반복되는 crud 문제를 해결했다. Curd처리를 위해 공통된 인터페이스를 제공한다. 그리고 레포지토리를 개발할 때 인터페이스만 작성하면 실행 시점에 jpa가 동적으로 구현 객체를 생성해 주입해준다. **따라서 데이터 접근 계층을 개발할 대 구현 클래스 없이 인터페이스만 작성해도 개발을 완료할 수 있다**
 
 ```java
 
@@ -72,7 +72,7 @@ select m from Member m where username =:username
 ![image](https://user-images.githubusercontent.com/19490925/84345075-592ae580-abe7-11ea-8837-a7ccc7c6c1d6.png)
 
 
-스프링 데이터spr,ng Data 프로젝트는 JPA, 몽고DB, NE04J, REDIS, HADOOP  GEMFIRE 같은 다양한 데이터 저장소에 대한 접근을 추상화해서 개발자 편의를 제공하고 지루하게 반복하는 데이터 접근 코드를 줄여준다.
+스프링 데이터spring Data 프로젝트는 JPA, 몽고DB, REDIS, HADOOP 같은 다양한 데이터 저장소에 대한 접근을 추상화해서 개발자 편의를 제공하고 지루하게 반복하는 데이터 접근 코드를 줄여준다.
 
 여기서 스프링 데이터 JPA프로젝트는 JPA에 특화된 기능을 제공한다. 스프링 프레임워크와 JPA를 함께 사용한다면 스프링 데이터 JPA의 사용을 적극 추천한다.
 
@@ -110,9 +110,9 @@ JpaRepository의 인터페이스 구조를 살펴보자.
 
 * save(S) : 새로운 엔티티는 저장하고 이미 있는 엔티티는 수정한다.
 * delete(T) : 엔티티 하나를 삭제한다. 내부에서  EntityManager.remove()를 호출한다
-* findOne(ID) : 엔티티 하니를 조회한다. 내부에서 EntityManager.find()를 호출 한다.
+* findOne(ID) : 엔티티 하나를 조회한다. 내부에서 EntityManager.find()를 호출 한다.
 * getOne(ID): 엔티티를 프록시로 조회한다. 내부에서 EntityManager.getReference()를 호출한다.
-* findAll() : 모든 엔티티를 조회한다. 정렬(sort)이나 페이지(pageab1e) 조건을 파라미터로 제공할 수 있다.
+* findAll() : 모든 엔티티를 조회한다. 정렬(sort)이나 페이지(pageable) 조건을 파라미터로 제공할 수 있다.
 
 
 
