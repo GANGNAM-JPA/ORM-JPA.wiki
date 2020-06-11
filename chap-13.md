@@ -8,7 +8,7 @@
 
 스프링 컨테이너는 트랜잭션 범위의 영속성 컨텍스트 전략을 기본으로 사용한다. 이 전략은 트랜잭션을 시작할 때 영속성 컨텍스트를 생성하고 트랜잭션이 끝날 때 영속성 컨텍스트를 종료한다. 그리고 같은 트랜잭션 안에서는 항상 같은 영속성 컨텍스트에 접근한다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/719db76c-b735-4b39-a58c-a0f806dc57cc/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/719db76c-b735-4b39-a58c-a0f806dc57cc/Untitled.png)
+![1](https://user-images.githubusercontent.com/2491418/84342887-aa37db00-abe1-11ea-89b0-180b96765e41.png)
 
 @Transactional 어노테이션이 있으면 호출한 메소드를 실행하기 직전에 스프링의 트랜잭션 AOP가 먼저 동작한다. 스프링 트랜잭션 AOP는 대상 메소드를 호출하기 직전에 트랜잭션을 시작하고, 대상 메소드가 정상 종료되면 트랜잭션을 커밋하면서 종료한다. 
 
@@ -16,13 +16,13 @@
 
 엔티티 매니저를 사용하는 A,B 코드는 모두 같은 트랜잭션 범위에 있다. 따라서 엔티티 매니저는 달라도 같은 영속성 컨텍스트를 사용한다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/400acd9d-1584-43ad-bf12-b9c745c39875/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/400acd9d-1584-43ad-bf12-b9c745c39875/Untitled.png)
+![2](https://user-images.githubusercontent.com/2491418/84342902-b2901600-abe1-11ea-8577-337910e37040.png)
 
 ### 트랜잭션이 다르면 다른 영속성 컨텍스트를 사용한다.
 
 여러 스레드에서 동시에 요청이 와서 같은 엔티티 매니저를 사용해도 트랜잭션에 따라 접근하는 영속성 컨텍스트가 다르다. 스프링 컨테이너는 스레드마다 각각 다른 트랜잭션을 할당한다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/0d540042-7a58-40ce-b8d8-261aa86e1e9f/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/0d540042-7a58-40ce-b8d8-261aa86e1e9f/Untitled.png)
+![3](https://user-images.githubusercontent.com/2491418/84342914-b91e8d80-abe1-11ea-9724-381126ab8186.png)
 
 # 준영속 상태와 지연 로딩
 
@@ -154,7 +154,8 @@ class OrderService {
 
 프리젠테이션 계층과 서비스 계층 사이에 FACADE 계층을 하나 더 두는 방법이다. 덕분에 서비스 계층은 프리젠테이션 계층을 위해 프록시를 초기화 하지 않아도 된다. 결과적으로 논리적인 의존성을 분리할 수 있다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/ce3f0589-fe37-461d-a90a-7008a57c944b/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/ce3f0589-fe37-461d-a90a-7008a57c944b/Untitled.png)
+![4](https://user-images.githubusercontent.com/2491418/84342931-c8054000-abe1-11ea-90bc-c98e3eb0e99b.png)
+
 
 ### FACADE 계층의 역할과 특징
 
@@ -199,7 +200,8 @@ OSIV(Open Session In View)는 영속성 컨텍스트를 뷰까지 열어둔다�
 
 OSIV의 핵심은 뷰에서도 지연 로딩이 가능하도록 하는 것이다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/dfcb4910-688b-4f5d-818e-c416f1d7f717/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/dfcb4910-688b-4f5d-818e-c416f1d7f717/Untitled.png)
+![5](https://user-images.githubusercontent.com/2491418/84342949-d3586b80-abe1-11ea-99ff-e67647db8354.png)
+
 
 그림과 같이 요청이 들어오자마자 서블릿 필터나 스프링 인터셉터에서 영속성 컨텍스트를 만들면서 트랜잭션을 시작하고 요청이 끝날 때 트랜잭션과 영속성 컨텍스트를 함께 종료한다. 
 
@@ -266,7 +268,7 @@ OSIV를 서블릿  필터에서 적용할지 스프링 인터셉터에서 적용
 
 스프링 프레임워크가 제공하는 OSIV는 비즈니스 계층에서 트랜잭션을 사용하는 OSIV다. 
 
-![https://s3-us-west-2.amazonaws.com/secure.notion-static.com/5412f748-58f4-4978-87aa-922929f9f5f7/Untitled.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/5412f748-58f4-4978-87aa-922929f9f5f7/Untitled.png)
+![6](https://user-images.githubusercontent.com/2491418/84342960-dce1d380-abe1-11ea-91b1-e513dd7a4bac.png)
 
 클라이언트의 요청이 들어오면 영속성 컨텍스트를 생성한다. 이때 트랜잭션은 시작하지 않는다. 비즈니스 로직을 실행하고 서비스 계층이 끝나면 트랜잭션을 커밋하면서 영속성 컨텍스트를 플러시한다. 이때 트랜잭션만 종료하고 영속성 컨텍스트는 살려둔다. 이후 클라이언트의 요청이 끝날 때 영속성 컨텍스트를 종료한다. 
 
