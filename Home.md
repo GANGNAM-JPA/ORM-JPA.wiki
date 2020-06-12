@@ -37,7 +37,7 @@ Welcome to the ORM-JPA wiki!
 ## 9주차
 * [[chapter 14] 컬렉션과 부가 기능 @hyungjoon](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-14)
 * [[chapter 15] 고급 주제와 성능 최적화 @yoochul](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-15)
-* [[chapter 16] 트랜잭션과 락, 2차 캐시 @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-16)
 
-## 10주차
+## 10주차 (6.25)
+* [[chapter 16] 트랜잭션과 락, 2차 캐시 @minsung](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-16)
 * 저녁식사
