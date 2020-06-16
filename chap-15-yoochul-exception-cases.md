@@ -116,8 +116,38 @@ public class Customer {
 ```
 
 # OptimisticLockException 
-낙관적락은 트랜잭션의 마지막점에서 엔티티에 대한 락을 필요로 한다.
+낙관적락은 트랜잭션의 마지막점에서 엔티티에 대한 락을 필요로 한다.<br />
+@Version 어노테이션이 사용되었을 경우 예제.
 ![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9wC-ctvl6idF7MaIWI%2F-M9wDB2496khgaNOYQo2%2Fimage.png?alt=media&token=c3b02de7-6c42-43ec-8192-bee4bec0086d)
+
+```java
+Book book = em.find(Book.class, 12);
+// Lock to raise the price
+em.lock(book, LockModeType.OPTIMISTIC);
+book.raisePriceByTwoDollars();
+```
+```java
+@Entity
+public class Book {
+	@Id
+	@GeneratedValue
+	private Long id;
+	@Version
+	private Integer version;
+	private String title;
+	private Float price;
+	private String description;
+	private String isbn;
+	public void raisePriceByTwoDollars() {
+		price = price + 2;
+	}
+	public void raisePriceByFiveDollars() {
+		price = price + 5;
+	}
+	// Constructors, getters, setters
+}
+
+```
 
 참고문헌 
 [Understancding JPA 2.2](https://www.amazon.com/Understanding-JPA-2-2-Persistence-fascicle-ebook/dp/B07RWPXPS6/ref=sr_1_2?dchild=1&keywords=JPA&qid=1592293308&sr=8-2)
