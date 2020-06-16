@@ -38,7 +38,6 @@ try {
 }
 ```
 
-
 # IllegalStateException 예외
 무결성 제약조건에 대한 에러 <br />
 고객에 대한 INSERT는 실행되겠지만, 주소엔티티에 대한 상태(State)는 일관되지 않는다. 즉, 주소 엔티티는 아직 영속화가 되지 않았고 따라서, id값이 존재하지 않는다.
@@ -81,9 +80,6 @@ assertThrows(IllegalStateException.class, () -> {
     tx.commit();
 });
 ```
-
-# NonUniqueResultException NoResultException 예외
-getSingleResult() 메소드 실행시 1개 보다 많은 결과가 찾아질 때 발생. 후자는 없을때.
 
 # IllegalArgumentException 예외
 매개변수가 잘못 되었을 때 발생한다. 
