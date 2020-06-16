@@ -773,7 +773,7 @@ tx.begin();
 
 ScrollableResults scroll = 
         session.createQuery("select p from Product p")
-        .setCacheMode(CacheMode. IGNORE) // 2차 캐시 기능을 끈다.
+        .setCacheMode(CacheMode.IGNORE) // 2차 캐시 기능을 끈다.
         .scroll(ScrollMode.FORWARD_ONLY);
 
 int count = 0;
@@ -801,13 +801,12 @@ SessionFactory sessionFactory =
 StatelessSession session = sessionFactory.openStatelessSession();
 Transaction tx = session.beginTransaction();
 ScrollableResults scroll = 
-    session.createQuery
-("select p from Product p").scroll();
+    session.createQuery("select p from Product p").scroll();
     
 while (scroll.next()) {
     Product p = (Product) scroll.get(0);
     p.setPrice(p.getPrice() + 100);
-    session.update(p) ; "직접 update# 호출해야 한다.
+    session.update(p) ; //직접 update() 호출해야 한다.
 }
 
 tx.commit();
@@ -854,9 +853,9 @@ insert(member5); //INSERT INTO ...
 
 ```
 한번에 모아서 보내려면? <br/>
-JDBC가 제공하는 SQL 배치기능을 사용하면 SQL을 모아서 데이터베이스에 한 번에 보낼 수 있다. 하지만 이 기능을 사용하려면 코드의 많은 부분을 수정해야해 비즈니로직이 복잡하면 난감할 수 있다. 그래서 보통은 수백 수천 건 이상의 데이터를 변경하는 특수한 상황에 SQL 배치 기능을 이용한다.
 
 ```java
+//JDBC가 제공하는 SQL 배치기능
 // 50건씩 모아서 SQL 배치를 실행
 <property name="hibernate.jdbc.batch_size" value="50"/>
 
@@ -870,8 +869,9 @@ em.persist(new Child()); //5 다른 연
 em.persist(new Member()); //6
 em.persist(new Member()); //7
 ```
+JDBC가 제공하는 SQL 배치기능을 사용하면 SQL을 모아서 데이터베이스에 한 번에 보낼 수 있다. 하지만 이 기능을 사용하려면 코드의 많은 부분을 수정해야하기에 **수백 수천 건 이상의 데이터를 변경하는 특수한 상황에 SQL 배치 기능을 이용하자.** <br />
 
-참고로, Member 엔티티의 ID 생성전략이 IDENTITY였으면, persist() 호출시 데이터베이스와 즉시 통신해버린다. (데이터베이스에 저장해야 식별자를 구할 수 있다.) <br />
+참고로, Member 엔티티의 **ID 생성전략이 IDENTITY였으면**, persist() 호출시 데이터베이스와 즉시 통신해버린다. (데이터베이스에 저장해야 식별자를 구할 수 있다.) <br />
 트랜잭션을 커밋해서 영속성 컨텍스트를 플러시하기 전까지는 데이터 베이스에 데이터를 등록, 수정, 삭제하지 않는다. 따라서 커밋 직전까지 DB 로우에 락을 걸지 않는다.
 
 ```java
@@ -883,8 +883,8 @@ commit();
 
 ```
 
-즉, 쓰기지연 + 변경감지 = DB 로우에 락이 걸리는 시간 최소화 된다. <br />
-보통 많이 사용하는 커밋된 읽기(Read_Committed )격리 수준이나 그 이상에서는 데이터베이스에 현재 수정중인 데이터(로우)를 수정하려는 다른 트랜잭션은 락이 풀릴 때까지 대기한다. 만약 update(memberA)에서 바로 걸고 다면 16.1절 참고.  <br />
+즉, 쓰기지연 + 변경감지 = DB 로우에 락이 걸리는 시간 최소화 <br />
+보통 많이 사용하는 커밋된 읽기(Read_Committed )격리 수준이나 그 이상에서는 데이터베이스에 현재 수정중인 데이터(로우)를 수정하려는 다른 트랜잭션은 락이 풀릴 때까지 대기한다. 만약 update(memberA)에서 바로 걸고 싶다면 16.1절 참고.  <br />
 
 
 # 참고문헌
