@@ -270,7 +270,7 @@ Member refMember = em.getReference(Member.class, "member1") ;
 ```
 
 ## 3.2 프록시 타입비교
-프록시로 조회한 엔티티의 타입을 비교할 때는, == 비교를 하면 안 되고, 대신에 `instanceof`를 사용해야 한다.
+프록시로 조회한 엔티티의 타입을 비교할 때는, == 비교를 하면 안 되고, `instanceof`를 사용해야 한다.
 
 ```java
 @Test
@@ -356,7 +356,7 @@ if (!(obj instanceof Member)) return false;
 ```
 
 앞서 이야기한데로 프록시는 원본을 상속받은 자식 타입이므로 프록시의 타입을 비교할 때는 == 비교가 아닌 instanceof를 사용해야 한다. <br /> <br />
-그리고 한가지 문제가 더 있다. `equals()` 메소드를 구현할 때는 일반적으로 멤버변수를 직접 비교하는데，프록시의 경우는 문제가 된다. 프록시는 실제 데이터를 가지고 있지 않다. 따라서 프록시의 멤버변수에 직접 접근하면 아무값도 조회할 수 없다.  프록시의 데이터를 조회할 때, 접근자(Getter)를 사용해야 한다.
+그리고 한가지 문제가 더 있다. `equals()` 메소드를 구현할 때는 일반적으로 멤버변수를 직접 비교하는데, 프록시의 경우는 문제가 된다. 따라서 멤버변수에 직접 접근하지 말고 접근자(Getter)를 사용해야 한다.
 
 ```java
 //전 
@@ -419,7 +419,7 @@ public void 부모타입으로_프록시조회 (() {
     Item proxyItem = em.getReference(Item.class, savedBook.getId());
     System.out.println("proxyitem = " + proxyitem.getClass());
     
-    if (proxyitem instanceof Book) {
+    if (proxyitem instanceof Book) { // false
         System.out.println("proxyitem instanceof Book");
         Book book = (Book) proxyItem;
         System.out.println("책 저자 = " + book.getAuthor());
@@ -432,9 +432,9 @@ public void 부모타입으로_프록시조회 (() {
 
 ```
 
-Book 타입이면 다운캐스팅해서 Book 타입으로 변경하고 저자 이름을 출력한다. 그런데 출력 결과를 보면  저자가 출력되지 않은 것을 알 수 있다. <br /><br />
-proxyltem Book이 아닌 Item 클래스를 기반으로 만들어졌다. 즉, proxyltem은 Item$Proxy 타입이고 Book 타입과 관계가 없다. 그래서 `proxyitem instanceof Book`가 false가 나온다. <br />
-만약 조건문이 없더라도, 다운 캐스팅에서 ClassCastException 에러가 난다.
+출력 결과에 저자가 출력되지 않는다. <br /><br />
+proxyltem은 Book이 아닌 Item 클래스를 기반으로 만들어졌다. 즉, proxyltem은 Item$Proxy 타입이고 Book 타입과 관계가 없다. 그래서 `proxyitem instanceof Book`가 false가 나온다. <br />
+조건문이 없더라도, 다운 캐스팅에서 ClassCastException 에러가 난다.
 
 ```java
 // 실무에서는 다형성을 다루는 도메인 모델에서 주로 발생. 
@@ -487,10 +487,10 @@ public static <T> T unProxy(Obj ect entity) {
 }
 
 //실행 코드 
-Item item = orderitem.getItem();
+Item item = orderItem.getItem(); // lazy 로딩 = 프록시
 Item unProxyitem = unProxy(item);
 if (unProxyitem instanceof Book) {
-    System.out.printin("proxyitem instanceof Book");
+    System.out.println("proxyitem instanceof Book");
     Book book = (Book) unProxyitem;
     System.out.printin ( "책 저자 = " + book.getAuthor());
 }
@@ -503,10 +503,10 @@ Assert.assertTrue(item != unProxyitem);
 
 ```
 
-영속성 컨텍스트는 한 번 프록시로 노출한 엔티티는 계속 프록시로 노출한다. 그래야 영속성 컨텍스트가 영속 엔티티의 동일성을 보장 할 수 있기 때문이다. 그런데 `unProxy()`프록시에서 원본 엔티티를 직접 꺼내기 때문에 프록 시와 원본 엔티티의 동일성 비교가 실패한다는 문제점이 있다.
+영속성 컨텍스트는 한 번 프록시로 노출한 엔티티는 계속 프록시로 노출한다. 그래야 영속성 컨텍스트가 영속 엔티티의 동일성을 보장 할 수 있기 때문이다. 그런데 `unProxy()`프록시에서 **원본 엔티티를 직접 꺼내기 때문에 프록시와 원본 엔티티의 동일성 비교가 실패한다는 문제점이 있다.**
 
 ### 기능을 위한 별도 인터페이스 제공 
--다형성을 활용하는 좋은 방법
+- 다형성을 활용하는 좋은 방법
 - 프록시의 대상이 되는 타입에 인터페이스를 적용해야 한다. 여기선 Item.
 ![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9usn72wGeT6zIOHXpU%2F-M9usybEZumFTPGAjvii%2Fimage.png?alt=media&token=96c6bb93-8bf1-4712-bad9-d5ee28ec0395)
 ```java
@@ -525,9 +525,10 @@ public class Book extends Item {
     //...
     @Override
     public String getTitle() {
-        return "책이";
+        return "[제목:"+getName()+" 저자:"+author+"]";
     }
 }
+// Movie, Albume도 getTitle() 추가
 ----------------------------------------------------------------
 @Entity
 public class OrderItem {
@@ -558,7 +559,6 @@ public interface Visitor {
     void visit(Movie movie);
     void visit(Album album);
 }
-
 ----------------------------------------------------------------
 //2 Visitor의 구현 클래스
 public class PrintVisitor implements Visitor {
@@ -627,11 +627,11 @@ public class Album extends Item {
 ----------------------------------------------------------------
 //5 실행 코드 
 @Test
-public void 상속관계와_프록시_VisitorPattern () {
+public void 상속관계와_프록시_VisitorPattern() {
     //orderItem-item의 fetchType 지연로딩
-    //OrderItem에 아이 Book이 담겼다 가정한.다 
+    //OrderItem에 아이템 Book이 담겼다고 가정한다 
     OrderItem orderItem = em.find(OrderItem.class, orderItemId);
-    Item item = orderItem.getItem(); //item은 프록
+    Item item = orderItem.getItem(); //item은 프록시
     
     //Printvisitor
     item.accept(new PrintVisitor());
@@ -659,16 +659,15 @@ TitleVisitor 클래스는 사용하지 않았는데, 비지터 패턴을 구현�
 # 4. 성능 최적화 
 ## 4.1 N+1 문제
 (생략) 10장 질문으로 해결<br />
-요약 - 지연로딩만 사용하고, 성능 최적화가 필요한 곳에만 페치조인 사용하자. <br />
-@OneToOne @ManyToOne은 지연로딩 명시하기.
+요약 - 지연로딩만 사용(@OneToOne @ManyToOne은 지연로딩 명시)하고, 성능 최적화가 필요한 곳에만 페치조인 사용하자. 
 
 ## 4.2 읽기 전용 쿼리의 성능 최적화
-엔티티가 영속성 컨텍스트에 관리되면 1차 캐시부터 변경 감지까지 얻을 수 있는 해택이 많다. 하지만 영속성 컨텍스트는 변경감지를 위해 스냅샷 인스턴스를 보관하므로 더 많은 메모리를 사용하는 단점이 있다. 이때는 읽기 전용으로 엔티티를 조회하면 메모리 사용량을 최적화할 수 있다.
+엔티티가 영속성 컨텍스트에 관리되면, **1차 캐시부터 변경 감지까지** 얻을 수 있는 해택이 많다. **하지만 영속성 컨텍스트는 변경감지를 위해 스냅샷 인스턴스를 보관하므로 더 많은 메모리를 사용하는 단점이 있다.** 이때는 **읽기 전용으로 엔티티를 조회하면** 메모리 사용량을 최적화할 수 있다.
 - 메모리낭비 줄이는 방법들
- - 스칼라 타입으로 조회 
- - 읽기 전용 쿼리 힌트 사용
- - 읽기 전용트랜잭션 사용
- - 트랜잭션 밖에서 읽기
+  - 스칼라 타입으로 조회 
+  - 읽기 전용 쿼리 힌트 사용
+  - 읽기 전용트랜잭션 사용
+  - 트랜잭션 밖에서 읽기
 
 ### 스칼라 타입으로 조회 
 ```sql
@@ -689,15 +688,15 @@ query.setHint("org.hibernate.readonly", true);
 스프링 프레임워크가 하이버네이트 세션(=JPA의 EM)의 플러시 모드를 MANUAL로 설정한다. 이로써, 강제로 플러시를 호출하지 않는 한 플러시가 일어나지 않는다. 따라서 **트랜잭션을 커밋해도 영속성 컨텍스트를 플러시하지 않는다.** 엔티티의 등록, 수정, 삭제는 동작하지 않지만,  플러시할 때 일어나는 스냅샷 비교와 같은 무거운 로직들을 수행하지 않으므로 성능이 향상된다. 참고로 JPA 플러시 설정에는 AUTO, COMMIT 두가지만 존재한다. 
 
 ### 트랜잭션 밖에서 읽기
+트랜잭션 없이 엔티티를 조회한다. JPA에서 데이터를 변경하려면 트랜잭션은 필수다. 따라서 조회가 목적일 때 한다. 트랜잭션을 사용하지 않으면 플러시가 일어나지 않으므로 조회 성능이 향상된다.
+
 ```java
+//NOT_SUPPORTED - 트랜잭션을 사용하지 않게 한다. 이미 진행 중인 트랜잭션이 있으면 보류시킨다.
 @Transactional(propagation = Propagation.NOT_SUPPORTED) //Spring
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED) //J2EE
 ```
-트랜잭션 없이 엔티티를 조회한다. JPA에서 데이터를 변경하려면 트랜잭션은 필수다. 따라서 조회가 목적일 때 한다. <br />
-트랜잭션을 사용하지 않으면 플러시가 일어나지 않으므로 조회 성능이 향상된다.
-
 <br />
-요약하자면, 읽기 전용 데이터를 조회할 때, 메모리를 최적화하려면 "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용하면 되고, 플러시 호출을 막아서 속도를 최적화하려면 "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용하면 된다.요약하자면, 읽기 전용 데이터를 조회할 때, 메모리를 최적화하려면 "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용하면 되고, 플러시 호출을 막아서 속도를 최적화하려면 "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용하면 된다. <br />
+요약, 읽기 전용 데이터를 조회할 때, **메모리를 최적화하려면 "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용**하면 되고, **플러시 호출을 막아서 속도를 최적화하려면 "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용**하면 된다. <br />
 
 ```java
 //스프링 사용시 이상적인 방법
