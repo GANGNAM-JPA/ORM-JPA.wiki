@@ -1,4 +1,5 @@
 # RollbackException 예외
+데이터베이스 컬럼에 null값을 받아들이지 않는다.
 ```java
 @Entity
 public class Author {
@@ -25,7 +26,7 @@ assertThrows(RollbackException.class, () -> tx.commit()); // RollbackException �
 ```
 
 # EntityNotFoundException 예외
-getReference()는 상태데이터(state data)를 지연로딩한다. 즉, 엔티티가 비영속 되기 전에 상태에 접근하지 않는다면 데이터는 존재하지 않을것이다. 만약 엔티티가 찾을 수 없을때는 EntityNotFoundException이 발생한다.
+getReference() 지연로딩 시키는데, 엔티티가 비영속 되기 전에 DB의 엔티티에 접근하지 않는다면 데이터는 존재하지 않을것이다.
 ```java
 try {
     Customer customer = em.getReference(Customer.class, id);
@@ -39,18 +40,44 @@ try {
 
 
 # IllegalStateException 예외
-무결성 제약조건에 대한 문제 <br />
-고엔티티매니저는, 명시적 플러시를 하지 않으면, 모든 변경과 요구들을 캐싱하고 일관된 방법으로 데이터베이스에 실행 시킨다. 고객에 대한 INSERT는 실행되겠지만, 주소엔티티에 대한 상태(State)는 일관성되 않는다. 즉, 주소 엔티티는 아직 영속화가 되지 않았고 따라서, id값이 존재하지 않는다.
+무결성 제약조건에 대한 에러 <br />
+고객에 대한 INSERT는 실행되겠지만, 주소엔티티에 대한 상태(State)는 일관되지 않는다. 즉, 주소 엔티티는 아직 영속화가 되지 않았고 따라서, id값이 존재하지 않는다.
 ```java
+@Entity
+@Entity
+public class Address {
+	@Id @GeneratedValue
+	private Long id;
+	private String street1;
+	private String city;
+	private String zipcode;
+	private String country;
+	// Constructors, getters, setters
+}
+
+public class Customer {
+	@Id @GeneratedValue
+	private Long id;
+	private String firstName;
+	private String lastName;
+	private String email;
+
+	@OneToOne(orphanRemoval = true) // CascadeType.PERSIST 없음
+	@JoinColumn(name = "address_fk")
+	private Address address;
+
+	// Constructors, getters, setters
+}
+-------------------------------
 Customer customer = new Customer("Anthony", "Balla", "aballa@mail.com");
 Address address = new Address("Ritherdon Rd", "London", "8QE", "UK");
 customer.setAddress(address);
 
 assertThrows(IllegalStateException.class, () -> {
     tx.begin();
-    em.persist(customer); //이때 address는 같이 영속화가 안되나? 
+    em.persist(customer); 
     em.flush();  // 성공
-    em.persist(address);
+    em.persist(address); // 실패
     tx.commit();
 });
 ```
@@ -59,7 +86,8 @@ assertThrows(IllegalStateException.class, () -> {
 getSingleResult() 메소드 실행시 1개 보다 많은 결과가 찾아질 때 발생. 후자는 없을때.
 
 # IllegalArgumentException 예외
-IllegalArgumentException 예외
+매개변수가 잘못 되었을 때 발생한다. 
+특정 컬럼을 nullable로 지정이 가능하겠지만, 아래와 같이 할 경우.
 ```java
 @Entity
 public class Customer {
@@ -83,22 +111,12 @@ public class Customer {
             throw new IllegalArgumentException("Invalid last name");
     }
     
-    @PostLoad
-    @PostPersist
-    @PostUpdate
-    public void calculateAge() {
-        if (dateOfBirth == null) {
-        age = null;
-        return;
-    }
-        age = Period.between(dateOfBirth, LocalDate.now()).getYears();
-    }
-    
     // Constructors, getters, setters
 }
 ```
 
 # OptimisticLockException 
+낙관적락은 트랜잭션의 마지막점에서 엔티티에 대한 락을 필요로 한다.
 ![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9wC-ctvl6idF7MaIWI%2F-M9wDB2496khgaNOYQo2%2Fimage.png?alt=media&token=c3b02de7-6c42-43ec-8192-bee4bec0086d)
 
 참고문헌 
