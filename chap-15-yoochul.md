@@ -46,7 +46,14 @@ JPA 표준 명세상 발생할 수 있는 다음 두 예외도 추상화 해서 
 
 ## 1.3 스프링 프레임워크에 JPA 예외 변환기 적용
 JPA 예외를 스프링 프레임워크가 제공하는 추상화된 예외로 변경하려면 `PersistenceExceptionTranslationPostProcessor`를 스프링 빈으로 등록한다.
-
+```java
+//JavaConfig
+@Bean
+public PersistenceExceptionTranslationPostProcessor
+	exceptionTranslation() {
+	return new PersistenceExceptionTranslationPostProcessor();
+}
+```
 ```java
 @Repository
 public class NoResultExceptionTestRepository {
@@ -77,25 +84,25 @@ public class NoResultExceptionTestService {
 ```
 
 ## 1.4 롤백 시 주의사항
-데이터베이스의 반영사항만 롤백하였을 경우 영속성 컨택스트 내부 객체는 그대로 남아다. 따라서 트랜잭션
-이 롤백된 영속성 컨텍스트를 그대로 사용하는 것은 위험하다.
+데이터베이스의 반영사항만 롤백하였을 경우 영속성 컨택스트 내부 객체는 그대로 남아다. 따라서 트랜잭션이 롤백된 영속성 컨텍스트를 그대로 사용할 때 조심하자.
 - 트랜잭션당 영속성 컨택스트 전략 
   - 문제생겼을 때 트랜잭션 AOP 종료시점 트랜잭션 롤백하면서 영속성 컨택스트 함께 종료하므로 문제가 없다. 
 - OSIV 사용 전략(문제됨) 
-  - 영속성 컨택스트 범위 > 트랜잭션 범위일 경우 문제가 발생한다. <br /> 이유 - 롤백하고 남아있는 영속성 컨택스트에 이상이 발생해도 다른 컨택스트에서 그대로 사용할 수 있다. <br /> 해결방법 - EntityManger.clear() 영속성 컨택스트 초기화 해주기.
+  - 영속성 컨택스트 범위 > 트랜잭션 범위일 경우 문제가 발생한다. <br /> 이유 - 롤백하고 남아있는 영속성 컨택스트에 이상이 발생해도 다른 컨택스트에서 그대로 사용할 수 있다. <br /> 해결방법 - `em.clear()` 영속성 컨택스트 초기화해 예방한다.
 
 
 # 2. 엔티티 비교
 - 비교 방법 3가지 
   - 동일성(identical): == 비교가 같다. 
   - 동등성(equivalent): equals() 비교가 같다. 
-  - 데이터베이스 동등성: @Id인 데이터베이스 식별자가 같다. <br /> member.getld().equals (findMember.getld()) 
+  - 데이터베이스 동등성: @Id인 데이터베이스 식별자가 같다. <br /> member.getld().equals(findMember.getld()) 
 
 ```java
 Member member1 = em.find(Member.class, "1L");
 Member member2 = em.find(Member.class, "1L");
 assertTrue(member1 == member2); //둘은 같은 인스턴스다.
-// 같은 PC안에 있을때 동등성equals 비교 수준이 아니라 정말 주소값이 같은 인스턴스를 반환한다.
+// 같은 PC안에 있을때 동등성(equals)비교 수준이 아니라 
+// 정말 주소값이 같은 인스턴스를 반환한다.
 ```
 
 영속성 컨택스트가 같을때와 다를때 상황을 만들어 엔티티를 비교해보자.
@@ -107,6 +114,8 @@ assertTrue(member1 == member2); //둘은 같은 인스턴스다.
 
 서비스를 통해 저장하고, 리포지토리에서 가져오면 같은 영속성 컨택스트에서 가져온다. 완전히 같은 인스턴스이다.
 
+[스프링 트랜잭션](https://taetaetae.github.io/2016/10/08/20161008/)
+
 ```java
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(locations = "classpath: appConfig.xml")
@@ -114,18 +123,18 @@ assertTrue(member1 == member2); //둘은 같은 인스턴스다.
 public class MemberServiceTest {
     @Autowired MemberService memberservice;
     @Autowired MemberRepository memberRepository;
-    @Test
-    
-    public void 회원가입 () throws Exception {
+
+    @Test    
+    public void 회원가입() throws Exception {
     
         //Given
         Member member = new Member("kim");
         
         //When
-        Long saveld = memberService.join(member);
+        Long saveId = memberService.join(member);
         
         //Then
-        Member findMember = memberRepository.fineOne(saveld)
+        Member findMember = memberRepository.fineOne(saveId)
         assertTrue(member == findMember); //참조값 비교   
     }
 }
@@ -150,7 +159,7 @@ public class MemberRepository {
     }
     
     public Member findOne(Long id) {
-        return em.find(Member. class, id);
+        return em.find(Member.class, id);
     }
 }
 
@@ -179,7 +188,7 @@ public class MemberServiceTest {
         Long saveld = memberService.join(member);
         
         //Then
-        Member findMember = memberRepository.fineOne (saveld)
+        Member findMember = memberRepository.fineOne(saveld)
         assertTrue(member == findMember); // 실패
     }
 }
@@ -205,28 +214,27 @@ public class MemberRepository {
         em.persist(member);
     }
     
-    public Member findOne (Long id) {
-        return em.find(Member. class, id);
+    public Member findOne(Long id) {
+        return em.find(Member.class, id);
     }
 }
 ```
-
-![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9uUnftFxpSjgz64eqy%2F-M9uV7EMwXwDKrSYHphh%2Fimage.png?alt=media&token=2180ec4f-ed6a-4d26-ba10-03a9389817d4)
-
-지금처럼 영속성 컨텍스트가 달라지면 동일성 비교는 실패한다. 이때는 데이터베이스 동등성 비교를 사용해야 한다. 
+이때는 데이터베이스 동등성 비교를 사용해야 한다. 
 
 ```java
-member.getld().equals(findMember.getld());
+member.getId().equals(findMember.getId()); // DB 식별자 비교 
+```
+하지만 영속화해야 식별자를 얻어 비교할 수 있다는 문제가 있다. <br />
+결론, 비즈니스키(예.주민번호)를 이용해 동등성 비교(equals())를 사용할 수 있다. 
+```java
+member.equals(findMember)
 ```
 
-하지만 엔티티를 영속화해야 식별자를 얻어 비교할 수 있다는 문제가 있기에,  이때는 동등성 비교(equals())를 사용할 수 있다. 영속화 하기 전에는 null이다. 즉, 비즈니스키(예.주민번호)를 이용해 동등성 비교를 하자.
-
-
 # 3. 프록시 심화 주제
-프록시를 사용하는 방식의 예상하지 못한 문제들에 대해 알아보자.
+프록시를 사용하는 방식의 문제들에 대해 알아보자.
 
 ## 3.1 영속성 컨택스트와 프록시
-영속성 컨텍스트는 자신이 관리하는 영속 엔티티의 동일성(identity)을 보장한다. <br />
+영속성 컨텍스트는 자신이 관리하는 엔티티의 동일성(identity)을 보장한다. <br />
 그럼 프록시로 조회한 엔티티의 동일성도 보장할까? 
 
 ```java
@@ -254,8 +262,12 @@ public void 영속성컨텍스트와_프록시 () {
 
 영속성 컨텍스트는 프록시로 조회된 엔티티에 대해서 같은 엔티티를 찾는 요청이 오면, 원본 엔티티가 아닌 처음 조회된 프록시를 반환한다.  프록시로 조회해도 영속성 컨텍스트는 영속 엔티티의 동일성을 보장한다. <br /> 
 
-엔티티 조회후 동일 엔티티를 프록시로 찾으면? <br />
+**반대로 엔티티 조회후 동일 엔티티를 프록시로 찾으면?** <br />
 프록시가 아닌 원본 엔티티가 반환된다. 이 경우에도, 영속성 컨텍스트는 엔티티의 동일성을 보장한다
+```java
+Member findMember = em.find(Member.class, "member1") ;
+Member refMember = em.getReference(Member.class, "member1") ;
+```
 
 ## 3.2 프록시 타입비교
 프록시로 조회한 엔티티의 타입을 비교할 때는, == 비교를 하면 안 되고, 대신에 `instanceof`를 사용해야 한다.
