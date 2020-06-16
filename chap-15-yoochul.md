@@ -696,7 +696,7 @@ query.setHint("org.hibernate.readonly", true);
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED) //J2EE
 ```
 <br />
-요약, 읽기 전용 데이터를 조회할 때, **메모리를 최적화하려면 "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용**하면 되고, **플러시 호출을 막아서 속도를 최적화하려면 "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용**하면 된다. <br />
+요약, 읽기 전용 데이터를 조회할 때, **메모리를 최적화하려면** "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용하면 되고, **플러시 호출을 막아서 속도를 최적화하려면** "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용하면 된다. <br />
 
 ```java
 //스프링 사용시 이상적인 방법
@@ -710,7 +710,7 @@ public List<DataEntity> findDatas() {
 ```
 
 ## 4.3 배치 처리 
-영속성 컨텍스트에 아주 많은 엔티티가 쌓이면서 메모리 부족 오류가 발생한다. 따라서 이런 배치 처리는 일정 단위마다 영속성 컨텍스트의 엔티티를 데이터베이스에 플러시하고 영속성 컨텍스트를 초기화해야 한다.또한, 2차 캐시에 엔티티를 보관하지 않도록 주의해야 한다. (16.2절 참고) <br/>
+메모리 부족을 피하기 위해. 일정 단위마다 영속성 컨텍스트의 엔티티를 데이터베이스에 플러시하고 영속성 컨텍스트를 초기화해야 한다.또한, 2차 캐시에 엔티티를 보관하지 않도록 주의해야 한다. (16.2절 참고) <br/>
 
 ### 등록 배치 처리  - 10만건 
 
@@ -744,6 +744,7 @@ tx.begin();
 
 int pageSize = 100;
 
+// 100 페이지씩 수정
 for (int i = 0; i < 10; i++) {
     List<Product> resultList = 
         em.createQuery("select p from Product p", Product.class)
@@ -764,7 +765,7 @@ em.close();
 ----------------------------------------------------------------
 // case 2 : 커서 
 // JPA는 JDBC 커서를 지원하지 않는다. 
-// 따라서 커서를 사용하려면 하이버네이트 세션session을 사용한다.
+// 하이버네이트 세션을 사용한다.
 // Session session = entityManager.unwrap(Session.class); 이렇게 사용.
 EntityTransaction tx = em.getTransaction();
 Session session = em.unwrap(Session.class);
