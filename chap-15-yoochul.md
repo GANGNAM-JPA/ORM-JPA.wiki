@@ -6,10 +6,10 @@
 - 프록시 심화 주제 
 - 성능 최적화
   - N+1 문제
-  - 읽기 전용 쿼리의 성능: 최적화 엔티티를 단순히 조회만 하면 영속성 컨텍스트에 스냅샷을 유지할 필요도 없고 영속성 컨텍스트를 플러시할 필요도 없다. 엔티티를 읽기 전용으로 쿼리할 때 성능 최적화 방안을 다룬다.
+  - 읽기 전용 쿼리의 성능
   - 배치 처리
-  - SQL 쿼리 힌트 사용: 하이버네이트를 주로 다룬다.
-  - 트랜잭션을 지원하는 쓰기 지연과 성능 최적화: 트랜잭션을 지원하는 쓰기 지연을 통해 성능을 최적화하는 방법을 다룬다. 
+  - SQL 쿼리 힌트 사용
+  - 트랜잭션을 지원하는 쓰기 지연과 성능 최적화
 
 # 1 예외 처리
 ## 1.1 JPA 표준예외 정리
@@ -19,6 +19,10 @@
   - 트랜잭션 롤백을 표시하지 않는 예외
 
 ![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9rvhkZUPl1UJlCyCkj%2F-M9rydbHid2jKHKMr_mu%2Fimage.png?alt=media&token=1e2ffdbd-9e4e-4067-9375-00d792556b89)
+
+
+* [예외 예제](https://github.com/GANGNAM-JAVA/ORM-JPA/wiki/chap-15-yoochul/exception_cases)
+
 
 ### 트랜잭션 롤백을 표시하는 예외(빨간색)
 - 심각한 예외이므로 복구해선 안 된다. 강제로 커밋해도 트랜잭션이 커밋되지 않고 대신에 RollbackException 예외가 발생한다.
