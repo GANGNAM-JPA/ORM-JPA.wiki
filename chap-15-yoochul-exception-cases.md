@@ -20,8 +20,8 @@ public class Author {
 ----------------------
 Author author = new Author().firstName(null);
 tx.begin();
-em.persist(author);  // RollbackException 발생  
-assertThrows(RollbackException.class, () -> tx.commit());
+em.persist(author);  
+assertThrows(RollbackException.class, () -> tx.commit()); // RollbackException 발생 
 ```
 
 # EntityNotFoundException 예외
