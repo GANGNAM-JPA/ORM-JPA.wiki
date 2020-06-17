@@ -164,6 +164,7 @@ public class MemberRepository {
 }
 
 ```
+궁금.. 부모 트랜잭션 안에 자식 트랜잭션이 propagation 속성없으면 부모한테 먹히는 거 겠지?
 
 # 2.2 PC가 다를 때, 엔티티 비교
 - identical(==)에서 다르다고 나온다.
@@ -229,6 +230,7 @@ member.getId().equals(findMember.getId()); // DB 식별자 비교
 ```java
 member.equals(findMember)
 ```
+궁금.. 엔티티비교할때는 동일성, 데이터베이스 동등성비교보다 동등성(equal())을 더 선호하겠죠?
 
 # 3. 프록시 심화 주제
 프록시를 사용하는 방식의 문제들에 대해 알아보자.
@@ -630,13 +632,12 @@ public class Album extends Item {
 //5 실행 코드 
 @Test
 public void 상속관계와_프록시_VisitorPattern() {
-    //orderItem-item의 fetchType 지연로딩
     //OrderItem에 아이템 Book이 담겼다고 가정한다 
     OrderItem orderItem = em.find(OrderItem.class, orderItemId);
     Item item = orderItem.getItem(); //item은 프록시
     
-    //Printvisitor
     item.accept(new PrintVisitor());
+	// 아이템 프록시가 book형인게 결정되고, 아이템에서 오버라이드한 book의 accept 메소드가 실행될 걸로 예상된다.
 }
 
 //결과 
