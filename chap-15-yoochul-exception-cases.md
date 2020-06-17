@@ -37,10 +37,12 @@ try {
     // Entity not found
 }
 ```
+궁금.. 프록시가 해당 ID 실제 DB에 없어도 있을것이라는 가정에 프록시를 만드나?
 
 # IllegalStateException 예외
 무결성 제약조건에 대한 에러 <br />
 고객에 대한 INSERT는 실행되겠지만, 주소엔티티에 대한 상태(State)는 일관되지 않는다. 즉, 주소 엔티티는 아직 영속화가 되지 않았고 따라서, id값이 존재하지 않는다.
+id값이 존재하지 않는다. -> 궁금...
 ```java
 @Entity
 @Entity
@@ -144,6 +146,8 @@ public class Book {
 }
 
 ```
+
+
 
 참고문헌 
 [Understancding JPA 2.2](https://www.amazon.com/Understanding-JPA-2-2-Persistence-fascicle-ebook/dp/B07RWPXPS6/ref=sr_1_2?dchild=1&keywords=JPA&qid=1592293308&sr=8-2)
