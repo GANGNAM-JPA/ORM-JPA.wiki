@@ -687,7 +687,7 @@ query.setHint("org.hibernate.readonly", true);
 
 ### 읽기 전용트랜잭션 사용
 `@Transactional(readonly = true)` <br />
-스프링 프레임워크가 하이버네이트 세션(=JPA의 EM)의 플러시 모드를 MANUAL로 설정한다. 이로써, 강제로 플러시를 호출하지 않는 한 플러시가 일어나지 않는다. 따라서 **트랜잭션을 커밋해도 영속성 컨텍스트를 플러시하지 않는다.** 엔티티의 등록, 수정, 삭제는 동작하지 않지만,  플러시할 때 일어나는 스냅샷 비교와 같은 무거운 로직들을 수행하지 않으므로 성능이 향상된다. 참고로 JPA 플러시 설정에는 AUTO, COMMIT 두가지만 존재한다. 
+스프링 프레임워크가 하이버네이트 세션(=JPA의 EM)의 플러시 모드를 MANUAL로 설정한다. 이로써, 강제로 플러시를 호출하지 않는 한 플러시가 일어나지 않는다. 따라서 **트랜잭션을 커밋해도 영속성 컨텍스트를 플러시하지 않는다.** 엔티티의 등록, 수정, 삭제는 동작하지 않지만,  플러시할 때 일어나는 **스냅샷 비교와 같은 무거운 로직들을 수행하지 않으므로** 성능이 향상된다. 참고로 JPA 플러시 설정에는 AUTO, COMMIT 두가지만 존재한다. 
 
 ### 트랜잭션 밖에서 읽기
 트랜잭션 없이 엔티티를 조회한다. JPA에서 데이터를 변경하려면 트랜잭션은 필수다. 따라서 조회가 목적일 때 한다. 트랜잭션을 사용하지 않으면 플러시가 일어나지 않으므로 조회 성능이 향상된다.
@@ -698,21 +698,21 @@ query.setHint("org.hibernate.readonly", true);
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED) //J2EE
 ```
 <br />
-요약, 읽기 전용 데이터를 조회할 때, **메모리를 최적화하려면** "스칼라 타입으로 조회"하거나 하이버네이트가 제공하는 "읽기 전용 쿼리 힌트"를 사용하면 되고, **플러시 호출을 막아서 속도를 최적화하려면** "읽기 전용 트랜잭션"을 사용하거나 "트랜잭션 밖에서 읽기"를 사용하면 된다. <br />
+요약, 읽기 전용 데이터를 조회할 때, **메모리를 최적화하려면** 스칼라 타입으로 조회하거나 하이버네이트가 제공하는 읽기 전용 쿼리 힌트를 사용하면 되고, **플러시 호출을 막아서 속도를 최적화하려면** 읽기 전용 트랜잭션을 사용하거나 트랜잭션 밖에서 읽기를 사용하면 된다. <br />
 
 ```java
-//스프링 사용시 이상적인 방법
+//스프링 사용시 조회를 극대화하는 이상적인 방법
 @Transactional (readonly = true) //읽기 전용 트랜잭션 
 public List<DataEntity> findDatas() {
     return em.createQuery("select d from DataEntity d", DataEntity.class)
     .setHint("org.hibernate.readonly" , true) //읽기 전용 쿼리 힌트
     .getResultList();
 }
-
+// 영속성 컨택스트 x 메모리 낭비 x, 무거운 스냅샷 비교 로직 x
 ```
 
 ## 4.3 배치 처리 
-메모리 부족을 피하기 위해. 일정 단위마다 영속성 컨텍스트의 엔티티를 데이터베이스에 플러시하고 영속성 컨텍스트를 초기화해야 한다.또한, 2차 캐시에 엔티티를 보관하지 않도록 주의해야 한다. (16.2절 참고) <br/>
+메모리 부족을 피하기 위해, 일정 단위마다 영속성 컨텍스트의 엔티티를 데이터베이스에 플러시하고 영속성 컨텍스트를 초기화해야 한다. 또한, 2차 캐시에 엔티티를 보관하지 않도록 주의해야 한다. (16.2절 참고) <br/>
 
 ### 등록 배치 처리  - 10만건 
 
@@ -776,7 +776,7 @@ tx.begin();
 ScrollableResults scroll = 
         session.createQuery("select p from Product p")
         .setCacheMode(CacheMode.IGNORE) // 2차 캐시 기능을 끈다.
-        .scroll(ScrollMode.FORWARD_ONLY);
+        .scroll(ScrollMode.FORWARD_ONLY); // [링크](https://stackoverflow.com/questions/5880959/scrollmode-forward-only)
 
 int count = 0;
 
