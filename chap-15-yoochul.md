@@ -880,7 +880,7 @@ JDBC가 제공하는 SQL 배치기능을 사용하면 SQL을 모아서 데이터
 ```java
 // 이런 로직이 있다면
 update(memberA); //UPDATE SQL A
-비즈니스로직AO; //UPDATE SQL ...
+비즈니스로직A(); //UPDATE SQL ...
 비즈니스로직B(); //INSERT SQL
 commit();
 
