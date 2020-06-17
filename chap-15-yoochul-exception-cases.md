@@ -149,7 +149,7 @@ public class Book {
 # LockTimeoutException 예외
 비관적 락을 사용할때,  무한정 기다릴 수 없으므로 타임아웃 시간을 줄 수 있다.
 ```java
-ap<String,Object> properties = new HashMap<String,Object>();
+Map<String,Object> properties = new HashMap<String,Object>();
 
 //타임아웃 10초까지 대기 설정
 properties.put ("javax.persistence. lock. timeout", 10000);
