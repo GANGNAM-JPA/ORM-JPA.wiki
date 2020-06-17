@@ -146,8 +146,17 @@ public class Book {
 }
 
 ```
+# LockTimeoutException 예외
+비관적 락을 사용할때,  무한정 기다릴 수 없으므로 타임아웃 시간을 줄 수 있다.
+```java
+ap<String,Object> properties = new HashMap<String,Object>();
 
+//타임아웃 10초까지 대기 설정
+properties.put ("javax.persistence. lock. timeout", 10000);
+Board board = em.find(Board.class, "boardId",
+        LockModeType.PESSIMISTIC_WRITE, properties);
 
+```
 
 참고문헌 
 [Understancding JPA 2.2](https://www.amazon.com/Understanding-JPA-2-2-Persistence-fascicle-ebook/dp/B07RWPXPS6/ref=sr_1_2?dchild=1&keywords=JPA&qid=1592293308&sr=8-2)
