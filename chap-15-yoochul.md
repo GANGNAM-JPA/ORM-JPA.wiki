@@ -260,7 +260,7 @@ public void 영속성컨텍스트와_프록시 () {
 // 둘다 프록시
 ```
 
-영속성 컨텍스트는 프록시로 조회된 엔티티에 대해서 같은 엔티티를 찾는 요청이 오면, 원본 엔티티가 아닌 처음 조회된 프록시를 반환한다.  프록시로 조회해도 영속성 컨텍스트는 영속 엔티티의 동일성을 보장한다. <br /> 
+영속성 컨텍스트는 한 번 프록시로 노출한 엔티티는 계속 프록시로 노출한다. 그래야 영속성 컨텍스트가 영속 엔티티의 동일성을 보장 할 수 있기 때문이다.<br /> 
 
 **반대로 엔티티 조회후 동일 엔티티를 프록시로 찾으면?** <br />
 프록시가 아닌 원본 엔티티가 반환된다. 이 경우에도, 영속성 컨텍스트는 엔티티의 동일성을 보장한다
@@ -355,7 +355,7 @@ if (this.getClass() != obj.getClass()) return false;
 if (!(obj instanceof Member)) return false; 
 ```
 
-앞서 이야기한데로 프록시는 원본을 상속받은 자식 타입이므로 프록시의 타입을 비교할 때는 == 비교가 아닌 instanceof를 사용해야 한다. <br /> <br />
+앞서 이야기한데로 **프록시는 원본을 상속받은 자식 타입이므로** 프록시의 타입을 비교할 때는 == 비교가 아닌 **instanceof를 사용해야 한다.** <br /> <br />
 그리고 한가지 문제가 더 있다. `equals()` 메소드를 구현할 때는 일반적으로 멤버변수를 직접 비교하는데, 프록시의 경우는 문제가 된다. 따라서 멤버변수에 직접 접근하지 말고 접근자(Getter)를 사용해야 한다.
 
 ```java
@@ -401,8 +401,9 @@ public boolean equals(Object obj) {
 ```
 
 ## 3.4  상속관계와 프록시 
+- 다형성을 다루는 도메인 모델에서 주로 발생
 - 상속관계(OrderItem<->Item-Album, Movie, Book)를 프록시로 조회할 때 발생할 수 있는 문제점
-- 프록시를 부모 타입으로 조회하면 부모의 타입을 기반으로 프록시가 생성되는 문제가 있다.
+- 프록시를 부모 타입으로 조회하면 **부모의 타입을 기반으로 프록시가 생성**되는 문제가 있다.
   - instanceof 연산을 사용 x
   - 하위 타입으로 다운캐스팅 x
 
@@ -416,6 +417,7 @@ public void 부모타입으로_프록시조회 (() {
     em.flush();
     em.clear();
     
+	// 프록시를 부모 타입으로 조회
     Item proxyItem = em.getReference(Item.class, savedBook.getId());
     System.out.println("proxyitem = " + proxyitem.getClass());
     
@@ -474,7 +476,7 @@ Book jpqlBook = em.createQuery
 하이버네이트가 제공하는 기능을 사용하면 프록시에서 원본 엔티티를 가져올 수 있다. 
 `unProxy()`
 ```java
-//하이버네이트가 제공하는 프록시에서 원본 엔티티를 찾는 기능을 사용하는 메소드
+//프록시에서 원본 엔티티를 찾는 메소드
 public static <T> T unProxy(Obj ect entity) {
 
     if (entity instanceof HibernateProxy) {
