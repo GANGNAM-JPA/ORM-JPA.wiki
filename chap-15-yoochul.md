@@ -737,8 +737,9 @@ em.close ();
 ```
 
 ### 수정 배치 처리 
-- 페이징 처리: 데이터베이스 페이징 기능을 사용한다. 
-- 커서: 데이터베이스가 지원하는 커서 기능을 사용한다
+- 페이징 처리
+- 커서
+- 하이버네이트의 무상태 세션
 ```java
 // case 1 : 페이징 
 EntityTransaction tx = em.getTransaction();
@@ -823,7 +824,7 @@ session.close();
 ```java
 Session session = em.unwrap(Session.class); //하이버네이트 직접 사용
 List<Member> list = 
-    session.createQuery("select m from Member m")
+    session.createQuery("select m from Member m") // 만약 다른 조건이 걸린다면?
     .addQueryHint("FULL (MEMBER) ") //SQL HINT 추가
     .list();
 
