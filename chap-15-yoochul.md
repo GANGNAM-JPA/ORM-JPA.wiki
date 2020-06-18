@@ -221,7 +221,9 @@ public class MemberRepository {
     }
 }
 ```
+[ㅇ](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9uUnftFxpSjgz64eqy%2F-M9uV7EMwXwDKrSYHphh%2Fimage.png?alt=media&token=2180ec4f-ed6a-4d26-ba10-03a9389817d4)
 이때는 데이터베이스 동등성 비교를 사용해야 한다. 
+
 
 ```java
 member.getId().equals(findMember.getId()); // DB 식별자 비교 
@@ -675,7 +677,7 @@ TitleVisitor 클래스는 사용하지 않았는데, 비지터 패턴을 구현�
 ### 스칼라 타입으로 조회 
 ```sql
 --영속성 컨텍스트가 관리하지 않는다.
-select o.id, o.name, o.price from Order p
+select o.id, o.name, o.price from Order o
 ```
 
 ### 읽기 전용 쿼리 힌트 사용
