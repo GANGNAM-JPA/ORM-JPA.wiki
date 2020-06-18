@@ -422,7 +422,6 @@ public void 부모타입으로_프록시조회 (() {
     
 	// 프록시를 부모 타입으로 조회
     Item proxyItem = em.getReference(Item.class, savedBook.getId());
-    System.out.println("proxyitem = " + proxyitem.getClass());
     
     if (proxyitem instanceof Book) { // false
         System.out.println("proxyitem instanceof Book");
