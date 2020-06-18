@@ -39,6 +39,52 @@ try {
 ```
 궁금.. 프록시가 해당 ID 실제 DB에 없어도 있을것이라는 가정에 프록시를 만드나?
 
+
+# OptimisticLockException 
+낙관적락은 트랜잭션의 마지막점에서 엔티티에 대한 락을 필요로 한다.<br />
+@Version 어노테이션이 사용되었을 경우 예제.
+![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9wC-ctvl6idF7MaIWI%2F-M9wDB2496khgaNOYQo2%2Fimage.png?alt=media&token=c3b02de7-6c42-43ec-8192-bee4bec0086d)
+
+```java
+Book book = em.find(Book.class, 12);
+// Lock to raise the price
+em.lock(book, LockModeType.OPTIMISTIC);
+book.raisePriceByTwoDollars();
+```
+```java
+@Entity
+public class Book {
+	@Id
+	@GeneratedValue
+	private Long id;
+	@Version
+	private Integer version;
+	private String title;
+	private Float price;
+	private String description;
+	private String isbn;
+	public void raisePriceByTwoDollars() {
+		price = price + 2;
+	}
+	public void raisePriceByFiveDollars() {
+		price = price + 5;
+	}
+	// Constructors, getters, setters
+}
+
+```
+# LockTimeoutException 예외
+비관적 락을 사용할때,  무한정 기다릴 수 없으므로 타임아웃 시간을 줄 수 있다.
+```java
+Map<String,Object> properties = new HashMap<String,Object>();
+
+//타임아웃 10초까지 대기 설정
+properties.put ("javax.persistence. lock. timeout", 10000);
+Board board = em.find(Board.class, "boardId",
+        LockModeType.PESSIMISTIC_WRITE, properties);
+
+```
+
 # IllegalStateException 예외
 무결성 제약조건에 대한 에러 <br />
 고객에 대한 INSERT는 실행되겠지만, 주소엔티티에 대한 상태(State)는 일관되지 않는다. 즉, 주소 엔티티는 아직 영속화가 되지 않았고 따라서, id값이 존재하지 않는다.
@@ -113,50 +159,6 @@ public class Customer {
 }
 ```
 
-# OptimisticLockException 
-낙관적락은 트랜잭션의 마지막점에서 엔티티에 대한 락을 필요로 한다.<br />
-@Version 어노테이션이 사용되었을 경우 예제.
-![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9wC-ctvl6idF7MaIWI%2F-M9wDB2496khgaNOYQo2%2Fimage.png?alt=media&token=c3b02de7-6c42-43ec-8192-bee4bec0086d)
-
-```java
-Book book = em.find(Book.class, 12);
-// Lock to raise the price
-em.lock(book, LockModeType.OPTIMISTIC);
-book.raisePriceByTwoDollars();
-```
-```java
-@Entity
-public class Book {
-	@Id
-	@GeneratedValue
-	private Long id;
-	@Version
-	private Integer version;
-	private String title;
-	private Float price;
-	private String description;
-	private String isbn;
-	public void raisePriceByTwoDollars() {
-		price = price + 2;
-	}
-	public void raisePriceByFiveDollars() {
-		price = price + 5;
-	}
-	// Constructors, getters, setters
-}
-
-```
-# LockTimeoutException 예외
-비관적 락을 사용할때,  무한정 기다릴 수 없으므로 타임아웃 시간을 줄 수 있다.
-```java
-Map<String,Object> properties = new HashMap<String,Object>();
-
-//타임아웃 10초까지 대기 설정
-properties.put ("javax.persistence. lock. timeout", 10000);
-Board board = em.find(Board.class, "boardId",
-        LockModeType.PESSIMISTIC_WRITE, properties);
-
-```
 
 참고문헌 
 [Understancding JPA 2.2](https://www.amazon.com/Understanding-JPA-2-2-Persistence-fascicle-ebook/dp/B07RWPXPS6/ref=sr_1_2?dchild=1&keywords=JPA&qid=1592293308&sr=8-2)
