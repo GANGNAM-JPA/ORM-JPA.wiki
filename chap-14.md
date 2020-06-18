@@ -1,6 +1,6 @@
  # JPA 14장 - 컬렉션과 부가 기능
 
- 14장에서 다루는 주제는 크게 컬렉션, 컨버터, 리스터, 엔티티 그래프 입니다.
+ 14장에서 다루는 주제는 크게 컬렉션, 컨버터, 리스너, 엔티티 그래프 입니다.
 
  ## 컬렉션
 
@@ -83,7 +83,7 @@ public class Parent {
  ```java
     List<Comment> comments = new ArrayList<Comment>();
     
-    //단순히 추가만 한다. 결과는 항상 trueek.
+    //단순히 추가만 한다. 결과는 항상 true다.
     boolean result = commtents.add(data)
 
     comments.contaions(comment);
