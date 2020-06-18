@@ -17,6 +17,7 @@
 - JPA 표준 예외는 크게 2가지로 나눌 수 있다.
   - 트랜잭션 롤백을 표시하는 예외
   - 트랜잭션 롤백을 표시하지 않는 예외
+[언체크](https://j-a-l.tistory.com/81)
 
 ![](https://gblobscdn.gitbook.com/assets%2F-M7KQQ2ZLP5HVNbeQNZi%2F-M9rvhkZUPl1UJlCyCkj%2F-M9rydbHid2jKHKMr_mu%2Fimage.png?alt=media&token=1e2ffdbd-9e4e-4067-9375-00d792556b89)
 
