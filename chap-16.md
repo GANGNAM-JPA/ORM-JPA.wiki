@@ -1,1 +1,1 @@
-* [[chapter 16] 트랜잭션과 락, 2차 캐시 @Minsung](https://github.com/GANGNAM_JAVA/ORM_JPA/wiki/chapter-16-minsung)
+* [[chapter 16] 트랜잭션과 락, 2차 캐시 @Minsung](https://github.com/GANGNAM_JAVA/ORM_JPA/wiki/chap-16-minsung)
